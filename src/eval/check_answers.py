@@ -10,8 +10,8 @@
 - для отложенных алгоритмов — если вывод совпал с эталоном построчно.
 Итог печатается и сохраняется рядом с файлом ответов: <имя>_checked.json.
 """
+import argparse
 import json
-import queue
 import re
 import sys
 import tempfile
@@ -32,18 +32,27 @@ def extract(answer):
 
 
 def main():
-    path = Path(sys.argv[1])
-    answers = json.loads(path.read_text(encoding="utf-8"))
-    dirs = queue.Queue()
-    for i in range(WORKERS):
-        dirs.put(str(Path(tempfile.gettempdir()) / f"vp_answer_check_{i}"))
+    parser = argparse.ArgumentParser(description="Запускайте только проверенный код в изолированной среде")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("answers", nargs="?", type=Path)
+    source.add_argument("--references", action="store_true", help="Проверить эталоны v2")
+    args = parser.parse_args()
+    if args.references:
+        root = Path(__file__).resolve().parents[2] / "results"
+        path = Path("references.json")
+        answers = json.loads((root / "benchmark_v2.json").read_text(encoding="utf-8"))
+        for row in answers:
+            code = (root / row["reference"]).read_text(encoding="utf-8-sig")
+            row.update(model="reference", kind="benchmark", answer=code)
+    else:
+        path = args.answers
+        answers = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not answers:
+        sys.exit("Пустой набор или неизвестная задача")
 
-    def one(a):
-        d = dirs.get()
-        try:
-            return check(extract(a["answer"]), stdin=a.get("stdin", ""), workdir=d)
-        finally:
-            dirs.put(d)
+    def one(item):
+        with tempfile.TemporaryDirectory(prefix="vptest_") as d:
+            return check(extract(item["answer"]), stdin=item.get("stdin", ""), workdir=d)
 
     with ThreadPoolExecutor(WORKERS) as ex:
         results = list(ex.map(one, answers))
@@ -53,12 +62,14 @@ def main():
         a["compiled"] = r.compiled
         a["errors"] = r.errors
         a["output"] = norm(r.output)
-        ok_run = r.compiled and not r.timeout
+        a.pop("correct", None)
+        a.update(timeout=r.timeout, returncode=r.returncode)
+        ok_run = r.succeeded
         if "expected_numbers" in a:
             algos += 1
             a["correct"] = ok_run and NUMBER.findall(a["output"]) == [str(n) for n in a["expected_numbers"]]
             correct += a["correct"]
-        elif a.get("expected_output"):
+        elif "expected_output" in a:
             algos += 1
             a["correct"] = ok_run and a["output"] == norm(a["expected_output"])
             correct += a["correct"]
@@ -84,7 +95,8 @@ def main():
     out = path.with_name(path.stem + "_checked.json")
     out.write_text(json.dumps(answers, ensure_ascii=False, indent=1), encoding="utf-8")
     print("Подробности:", out)
+    return int(correct != algos or any(not r.succeeded for r in results))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

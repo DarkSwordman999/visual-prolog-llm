@@ -25,6 +25,11 @@ class Result:
     output: str = ""
     errors: str = ""
     timeout: bool = False
+    returncode: int | None = None
+
+    @property
+    def succeeded(self):
+        return self.compiled and not self.timeout and self.returncode == 0
 
 
 def _errors(log):
@@ -46,8 +51,11 @@ def check(code, stdin="", run=True, timeout=20, workdir=None):
         (tmp / "exe64" / "check.exe").unlink(missing_ok=True)
         # файлы проекта Visual Prolog — UTF-8 с BOM
         (tmp / "main.pro").write_text(code.strip() + "\n", encoding="utf-8-sig")
-        b = subprocess.run([str(VIP_BUILDER), "/build", "/platform", "x64", "check.vipprj"],
-                           cwd=tmp, capture_output=True, timeout=300)
+        try:
+            b = subprocess.run([str(VIP_BUILDER), "/build", "/platform", "x64", "check.vipprj"],
+                               cwd=tmp, capture_output=True, timeout=300)
+        except subprocess.TimeoutExpired:
+            return Result(False, errors="Тайм-аут сборки", timeout=True)
         log = b.stdout.decode("utf-8", "replace") + b.stderr.decode("utf-8", "replace")
         exe = tmp / "exe64" / "check.exe"
         if b.returncode != 0 or not exe.exists():
@@ -58,9 +66,11 @@ def check(code, stdin="", run=True, timeout=20, workdir=None):
             p = subprocess.run([str(exe)], cwd=tmp, input=stdin.encode("utf-8"),
                                capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
-            return Result(True, timeout=True)
+            return Result(True, errors="Тайм-аут запуска", timeout=True)
         out = p.stdout.decode("utf-8", "replace").replace("\r\n", "\n")
-        return Result(True, output=out)
+        err = p.stderr.decode("utf-8", "replace")[-2000:]
+        return Result(True, output=out, returncode=p.returncode,
+                      errors=f"Код выхода {p.returncode}: {err}" if p.returncode else "")
     finally:
         if workdir is None:
             shutil.rmtree(tmp, ignore_errors=True)
@@ -72,3 +82,5 @@ if __name__ == "__main__":
     print("компилируется" if r.compiled else "ошибки компиляции:\n" + r.errors)
     if r.compiled:
         print(r.output)
+    if not r.succeeded:
+        sys.exit(r.errors or 1)

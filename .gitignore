@@ -6,3 +6,7 @@ __pycache__/
 data/raw/pfc/
 data/dataset/pfc_*.jsonl
 dist/
+
+runs/
+references_checked.json
+answers_*.json

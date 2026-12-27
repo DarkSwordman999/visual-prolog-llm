@@ -6,13 +6,10 @@
     python src/eval/check_algorithms.py --update      # записать фактический вывод как ожидаемый
                                                       # (только после ручной проверки вывода!)
 
-Поле verified в tasks.jsonl ставится в true, если программа компилируется и вывод совпал.
-Нужен установленный Visual Prolog 11. Сборка на медленном компьютере — минуты на программу,
-поэтому программы собираются в четырёх постоянных папках параллельно: библиотека PFC в них
-компилируется один раз, дальше пересобирается только main.pro.
+Только при --update поле verified в tasks.jsonl ставится в true, если программа компилируется и вывод совпал.
+Нужен установленный Visual Prolog 11. Каждая программа собирается в отдельной временной папке.
 """
 import json
-import queue
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -35,17 +32,13 @@ def main():
     tasks = [json.loads(line) for line in open(ALGO / "tasks.jsonl", encoding="utf-8")]
     todo = [t for t in tasks if not args or t["slug"] in args]
 
-    dirs = queue.Queue()
-    for i in range(WORKERS):
-        dirs.put(str(Path(tempfile.gettempdir()) / f"vp_algo_check_{i}"))
+    if not todo or set(args) - {t["slug"] for t in todo}:
+        sys.exit("Пустой набор или неизвестная задача")
 
-    def one(t):
-        d = dirs.get()
-        try:
-            code = (ALGO / f"{t['slug']}.pro").read_text(encoding="utf-8-sig")
-            return t["slug"], check(code, stdin=t.get("stdin", ""), workdir=d)
-        finally:
-            dirs.put(d)
+    def one(item):
+        with tempfile.TemporaryDirectory(prefix="vptest_") as d:
+            code = (ALGO / f"{item['slug']}.pro").read_text(encoding="utf-8-sig")
+            return item["slug"], check(code, stdin=item.get("stdin", ""), workdir=d)
 
     with ThreadPoolExecutor(WORKERS) as ex:
         results = dict(ex.map(one, todo))
@@ -55,9 +48,9 @@ def main():
         r = results.get(t["slug"])
         if r is None:
             continue
-        if update and r.compiled and not r.timeout:
+        if update and r.succeeded:
             t["expected_output"] = norm(r.output)
-        t["verified"] = bool(r.compiled and not r.timeout and norm(r.output) == t.get("expected_output"))
+        t["verified"] = bool(r.succeeded and norm(r.output) == t.get("expected_output"))
         ok += t["verified"]
         status = "OK " if t["verified"] else ("ВЫВОД" if r.compiled else "ОШИБКА")
         print(f"{status:6} {t['slug']}")
@@ -67,11 +60,13 @@ def main():
             print("       ожидалось:\n         " + t.get("expected_output", "").replace("\n", "\n         "))
             print("       получено:\n         " + norm(r.output).replace("\n", "\n         "))
 
-    with open(ALGO / "tasks.jsonl", "w", encoding="utf-8", newline="\n") as f:
-        for t in tasks:
-            f.write(json.dumps(t, ensure_ascii=False) + "\n")
+    if update:
+        with open(ALGO / "tasks.jsonl", "w", encoding="utf-8", newline="\n") as f:
+            for t in tasks:
+                f.write(json.dumps(t, ensure_ascii=False) + "\n")
     print(f"\nПроверено: {ok} из {len(results)}")
+    return int(ok != len(results))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

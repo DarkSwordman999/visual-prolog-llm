@@ -150,7 +150,10 @@ python src/eval/check_algorithms.py   # необязательно: провер
 совпадение на одном входе не гарантирует корректность алгоритма.
 
 [Обучение на публичном корпусе](https://colab.research.google.com/github/DarkSwordman999/visual-prolog-llm/blob/master/notebooks/train_public.ipynb)
-использует T4 без подключения Google Диска. В [расширенной конфигурации](notebooks/train_visual_prolog.ipynb)
+использует T4. После подключения Google Диска блокнот сохраняет контрольные
+точки, адаптер, ответы и метрики в `Мой диск/visual-prolog-llm/results/<RUN_NAME>`.
+Для повторного эксперимента задайте новое значение `RUN_NAME`.
+В [расширенной конфигурации](notebooks/train_visual_prolog.ipynb)
 можно выбрать модель, источник данных, параметры QLoRA и каталог на Google Диске.
 Значения по умолчанию — Qwen2.5-Coder-7B-Instruct, две эпохи, три повтора
 алгоритмов в обучающей выборке. Каждый восьмой алгоритм отложен для оценки.

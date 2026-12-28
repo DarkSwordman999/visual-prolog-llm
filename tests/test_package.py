@@ -15,7 +15,11 @@ class Bundle(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             target = Path(d) / "colab.ipynb"
             package(target)
-            code = "".join(json.loads(target.read_text("utf8"))["cells"][7]["source"])
+            cells = json.loads(target.read_text("utf8"))["cells"]
+            [repository] = [
+                cell for cell in cells if "repository" in cell["metadata"].get("tags", [])
+            ]
+            code = "".join(repository["source"])
         self.assertNotIn("git clone", code)
         self.assertNotIn("vp.train(", code)
         tree = ast.parse(

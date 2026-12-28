@@ -51,8 +51,11 @@
 
 ## 28.12.2026 — проверка программ
 
-В Windows с Visual Prolog 11 запустите `python src/eval/check_answers.py --references`
-для эталонов v2 или `python src/eval/check_algorithms.py` для алгоритмов.
+Проверка в Windows с Visual Prolog 11
+
+- Эталоны v2 — `python src/eval/check_answers.py --references`.
+- Алгоритмы — `python src/eval/check_algorithms.py`.
+
 Только явный флаг --update меняет эталонный вывод алгоритмов.
 Код завершения 1 означает ошибку сборки, запуска или несовпадение вывода.
 Проверка создаёт отдельные каталоги сборки. Они не изолируют процессы от ОС.

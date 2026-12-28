@@ -1,4 +1,3 @@
-
 from unsloth import FastLanguageModel
 from trl import SFTTrainer, SFTConfig
 from datasets import load_dataset
@@ -8,7 +7,6 @@ max_seq_length = 2048
 dtype = None
 load_in_4bit = True
 
-# 1. Загрузка модели
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name = "Qwen/Qwen2.5-Coder-1.5B-Instruct",
     max_seq_length = max_seq_length,
@@ -28,7 +26,6 @@ model = FastLanguageModel.get_peft_model(
     random_state = 3407,
 )
 
-# 2. Подготовка данных
 dataset = load_dataset('json', data_files='data/dataset/textbook_pairs.jsonl', split='train')
 
 def format_prompts(examples):
@@ -45,7 +42,6 @@ dataset_split = dataset.train_test_split(test_size=0.1, seed=42)
 train_dataset = dataset_split["train"]
 eval_dataset = dataset_split["test"]
 
-# 3. Настройка и запуск
 trainer = SFTTrainer(
     model = model,
     processing_class = tokenizer,
@@ -80,6 +76,5 @@ trainer = SFTTrainer(
 
 trainer_stats = trainer.train()
 
-# Сохраняем адаптер
 model.save_pretrained("lora_model")
 tokenizer.save_pretrained("lora_model")

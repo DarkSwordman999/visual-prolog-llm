@@ -143,8 +143,8 @@ python src/eval/check_algorithms.py   # необязательно: провер
 ответов обновляется после каждого задания. Неполные серии нельзя использовать
 для итоговой сводки.
 
-Для проверки без GPU запустите `python -m unittest discover -s tests -v`.
-С установленным Visual Prolog 11 выполните `python src/eval/check_answers.py --references`.
+Тесты без GPU — `python -m unittest discover -s tests -v`.
+Проверка эталонов в Visual Prolog 11 — `python src/eval/check_answers.py --references`.
 Ожидаются 25 успешных сборок и 25 совпадений вывода в references_checked.json.
 Код завершения 1 означает, что проверка не прошла. Для ответа модели
 совпадение на одном входе не гарантирует корректность алгоритма.

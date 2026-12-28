@@ -247,23 +247,23 @@ eval_losses = [x["eval_loss"] for x in log if "eval_loss" in x]
 print(f"Обучение заняло {stats.metrics['train_runtime'] / 60:.0f} мин; лучшие потери на проверке: "
       f"{min(eval_losses) if eval_losses else '—'}")
 
-# ---------- 5. Ответы после обучения ----------
+# ---------- 5. Адаптер и параметры запуска ----------
 step("5/6 Сохранение адаптера")
 model.save_pretrained(save_dir / "lora")
 tokenizer.save_pretrained(save_dir / "lora")
-json.dump({"seed": SEED, "sha256": hashes, "validation_examples": len(valid),
+info = {"seed": SEED, "sha256": hashes, "validation_examples": len(valid),
            "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
            if (REPO / ".git").exists() else ((REPO / "REVISION").read_text().strip() if (REPO / "REVISION").exists() else None),
            "packages": {k: version(k) for k in ("torch", "unsloth", "trl", "datasets", "transformers", "peft")},
            "model": MODEL, "epochs": EPOCHS, "lr": LEARNING_RATE, "lora_rank": LORA_RANK,
            "max_seq_length": MAX_SEQ_LENGTH, "algo_repeat": ALGO_REPEAT, "data_mode": DATA_MODE,
            "use_pfc": use_pfc, "use_legacy": USE_LEGACY, "train_examples": len(ds["train"]),
-           "best_eval_loss": min(eval_losses) if eval_losses else None, "log": log},
-          open(save_dir / "train_info.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+           "best_eval_loss": min(eval_losses) if eval_losses else None, "log": log}
+(save_dir / "train_info.json").write_text(json.dumps(info, ensure_ascii=False, indent=1), encoding="utf-8")
 step("6/6 Ответы обученной модели")
 answers += evaluate("tuned")
 
-# ---------- 6. Сохранение ----------
+# ---------- 6. График и экспорт ----------
 try:
     import matplotlib
     matplotlib.use("Agg")

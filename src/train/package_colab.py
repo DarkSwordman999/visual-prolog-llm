@@ -12,8 +12,10 @@ ROOT = Path(__file__).resolve().parents[2]
 FILES = [
     "src/train/train_all.py",
     "src/train/split_data.py",
+    "src/train/checkpoints.py",
     "results/benchmark_v2.json",
 ]
+FILES += [str(p.relative_to(ROOT).as_posix()) for p in sorted((ROOT/"results"/"benchmark_v2_reference").glob("*.pro"))]
 FILES += [
     f"data/dataset/{name}.jsonl"
     for name in ("algorithms", "github_code", "textbook_code", "textbook_pairs")

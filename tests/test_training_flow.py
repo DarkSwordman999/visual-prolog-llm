@@ -26,6 +26,14 @@ class TrainingFlow(unittest.TestCase):
         modules["google.colab"] = modules["matplotlib"] = None
         fast = modules["unsloth"].FastLanguageModel
         model, tokenizer = MagicMock(), MagicMock()
+        def save_model(path):
+            path.mkdir(parents=True,exist_ok=True)
+            (path/"adapter_config.json").write_text("{}")
+            (path/"adapter_model.safetensors").write_bytes(b"fixture")
+        def save_tokenizer(path):
+            (path/"tokenizer_config.json").write_text("{}")
+        model.save_pretrained.side_effect=save_model
+        tokenizer.save_pretrained.side_effect=save_tokenizer
         fast.from_pretrained.return_value = (model, tokenizer)
         fast.get_peft_model.return_value = model
         modules["unsloth.chat_templates"].get_chat_template.return_value = tokenizer
@@ -57,7 +65,9 @@ class TrainingFlow(unittest.TestCase):
                 self.assertEqual(model.generate.call_count, 36)
                 vp.train(network, corpus, result)
                 vp.evaluate(network, corpus, result, "tuned")
-            model.save_pretrained.assert_called_once_with(result / "lora")
+            model.save_pretrained.assert_called_once()
+            self.assertTrue((result/"lora"/"verified.json").is_file())
+            self.assertTrue((result/"lora"/"adapter_model.safetensors").is_file())
             info = json.loads((result / "train_info.json").read_bytes())
             self.assertEqual(info["best_eval_loss"], 1.0)
             rows = json.loads((result / "answers_test.json").read_bytes())

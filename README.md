@@ -246,15 +246,20 @@ GigaChat. Для каждой серии нужны точный идентиф�
 не передаются модели. Поиск, исполнение кода и повторные попытки исключены.
 Дата и версия важны, поскольку модель за одним названием сервиса может меняться.
 
-Формат входа — JSON-массив записей с полями `model_id`, `model` (метка серии),
-`kind` (`benchmark`), `id`, `instruction`, `stdin`, `expected_numbers`, `answer`.
-Последние два поля с данными проверки — ввод и ожидаемые числа — добавляются
-из benchmark_v2.json на этапе подготовки к компиляции. После проверки в VP11
-сводка строится командой
+Подготовка запросов и проверка ответов
 
 ```bash
-python src/eval/compare_models.py answers_v3_checked.json answers_qwen_checked.json -o comparison.json
+python -m src.eval.benchmark_io -o requests.json
+python -m src.eval.benchmark_io --answers responses.json --model MODEL_ID -o answers_external.json
+python src/eval/check_answers.py answers_external.json
+python src/eval/compare_models.py answers_v3_checked.json answers_external_checked.json -o comparison.json
 ```
+
+В requests.json находятся только идентификаторы и сообщения system/user.
+В responses.json хранится массив объектов с полями `id`, `answer` и, при наличии,
+`seconds`, `output_tokens`. Скрипт берёт эталоны из локального benchmark_v2.json.
+Для каждой модели используется отдельное имя файла. Вызовов платных API
+в скрипте нет.
 
 В отчёте приведены исходы по задачам и категориям, ошибки сборки и запуска,
 тайм-ауты и попарные различия. Медиана времени и суммарный объём генерации

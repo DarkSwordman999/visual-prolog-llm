@@ -1,3 +1,5 @@
 # Local ONNX embeddings, CPU only, optional retrieval research.
 fastembed==0.10.0
 qdrant-client==1.17.0
+
+onnxruntime==1.32.0

@@ -16,3 +16,6 @@ vp_colab.ipynb
 .retrieval-index/
 .venv-retrieval/
 .fastembed-cache/
+
+# Paired prompts may contain third-party documentation fragments; keep locally.
+rag_requests*.json

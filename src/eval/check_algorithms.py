@@ -7,19 +7,17 @@
                                                       # (только после ручной проверки вывода!)
 
 Только при --update поле verified в tasks.jsonl ставится в true, если программа компилируется и вывод совпал.
-Нужен установленный Visual Prolog 11. Каждая программа собирается в отдельной временной папке.
+Нужен установленный Visual Prolog 11. Алгоритмы собираются последовательно в общей временной папке.
 """
 import json
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from vp_check import check
 
 ROOT = Path(__file__).resolve().parents[2]
 ALGO = ROOT / "data" / "raw" / "algorithms"
-WORKERS = 4
 
 
 def norm(text):
@@ -35,13 +33,13 @@ def main():
     if not todo or set(args) - {t["slug"] for t in todo}:
         sys.exit("Пустой набор или неизвестная задача")
 
-    def one(item):
-        with tempfile.TemporaryDirectory(prefix="vptest_") as d:
+    with tempfile.TemporaryDirectory(prefix="vpalgo_") as d:
+        results = {}
+        for item in todo:
             code = (ALGO / f"{item['slug']}.pro").read_text(encoding="utf-8-sig")
-            return item["slug"], check(code, stdin=item.get("stdin", ""), workdir=d)
-
-    with ThreadPoolExecutor(WORKERS) as ex:
-        results = dict(ex.map(one, todo))
+            results[item["slug"]] = check(code, stdin=item.get("stdin", ""), workdir=d)
+            if results[item["slug"]].timeout and not results[item["slug"]].compiled:
+                sys.exit("Тайм-аут сборки алгоритма")
 
     ok = 0
     for t in tasks:

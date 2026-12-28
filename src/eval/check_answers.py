@@ -15,7 +15,6 @@ import json
 import re
 import sys
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from check_algorithms import norm
@@ -23,7 +22,6 @@ from vp_check import check
 
 NUMBER = re.compile(r"-?\d+")
 BLOCK = re.compile(r"```(?:visualprolog|prolog|vip)?\s*\n(.*?)```", re.S | re.I)
-WORKERS = 4
 
 
 def extract(answer):
@@ -54,8 +52,16 @@ def main():
         with tempfile.TemporaryDirectory(prefix="vptest_") as d:
             return check(extract(item["answer"]), stdin=item.get("stdin", ""), workdir=d)
 
-    with ThreadPoolExecutor(WORKERS) as ex:
-        results = list(ex.map(one, answers))
+    if args.references:
+        with tempfile.TemporaryDirectory(prefix="vpref_") as d:
+            results = []
+            for item in answers:
+                print(item["id"], flush=True)
+                results.append(check(item["answer"], stdin=item.get("stdin", ""), workdir=d))
+                if results[-1].timeout and not results[-1].compiled:
+                    sys.exit("Тайм-аут сборки эталона")
+    else:
+        results = [one(item) for item in answers]
 
     compiled = correct = algos = 0
     for a, r in zip(answers, results):

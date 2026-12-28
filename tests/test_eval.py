@@ -35,7 +35,7 @@ class Evaluation(unittest.TestCase):
             path.write_text(json.dumps(rows), encoding="utf8")
             with patch.object(sys, "argv", ["check", str(path)]), patch.object(
                 check_answers, "check", side_effect=results
-            ), patch.object(check_answers, "WORKERS", 1):
+            ):
                 self.assertEqual(check_answers.main(), 1)
             report = json.loads(path.with_name("answers_checked.json").read_text("utf8"))
             self.assertEqual([r["correct"] for r in report], [True, False, False, False, True])

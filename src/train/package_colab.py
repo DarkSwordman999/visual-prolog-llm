@@ -21,7 +21,7 @@ def package(target):
             archive.write(ROOT / name, name)
         archive.writestr("REVISION", revision)
     payload = base64.b64encode(buf.getvalue()).decode("ascii")
-    notebook = json.loads((ROOT / "notebooks/colab_one_click.ipynb").read_text("utf8"))
+    notebook = json.loads((ROOT / "notebooks/train_public.ipynb").read_text("utf8"))
     cell = notebook["cells"][-1]
     code = "".join(cell["source"])
     start = code.index("# BEGIN REPO")

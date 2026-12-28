@@ -11,3 +11,8 @@ runs/
 references_checked.json
 answers_*.json
 vp_colab.ipynb
+
+# Local retrieval index, model cache, environment
+.retrieval-index/
+.venv-retrieval/
+.fastembed-cache/

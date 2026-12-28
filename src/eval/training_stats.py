@@ -12,6 +12,7 @@ FIELDS = [
     "epoch",
     "step",
     "logged_steps",
+    "missing_steps",
     "mean_step_loss",
     "eval_loss",
     "learning_rate",
@@ -26,6 +27,7 @@ def summarize(events, run):
     losses, gradients = [], []
     best = math.inf
     previous = -1
+    interval_start = 0
     lr = None
     last = None
 
@@ -35,6 +37,7 @@ def summarize(events, run):
             epoch=event["epoch"],
             step=event["step"],
             logged_steps=len(losses),
+            missing_steps=event["step"] - interval_start - len(losses),
             mean_step_loss=mean(losses) if losses else None,
             eval_loss=event.get("eval_loss"),
             learning_rate=lr,
@@ -63,6 +66,7 @@ def summarize(events, run):
         if "eval_loss" in event:
             best = min(best, event["eval_loss"])
             yield summary(event)
+            interval_start = event["step"]
             losses.clear()
             gradients.clear()
         previous = event["step"]
@@ -70,13 +74,55 @@ def summarize(events, run):
         yield summary(last)
 
 
+def merge_history(history, events):
+    """История Trainer задаёт потери, журнал callback добавляет время и память."""
+
+    def key(row):
+        return row["step"], "eval_loss" in row
+
+    def relevant(row):
+        return "loss" in row or "eval_loss" in row
+
+    indexed = {}
+    for row in events:
+        if relevant(row):
+            if key(row) in indexed:
+                raise ValueError(f"Повтор записи {key(row)}")
+            indexed[key(row)] = row
+    merged = []
+    for row in history:
+        if not relevant(row):
+            continue
+        extra = indexed.pop(key(row), {})
+        for field in ("loss", "eval_loss", "epoch"):
+            if (
+                field in extra
+                and field in row
+                and not math.isclose(extra[field], row[field], abs_tol=1e-6)
+            ):
+                raise ValueError(f"Расхождение {field} на шаге {row['step']}")
+        merged.append({**extra, **row})
+    merged.extend(indexed.values())
+    return sorted(merged, key=key)
+
+
 def read_events(directory):
     path = directory / "metrics.jsonl"
+    events = []
     if path.exists():
-        return [
+        events = [
             json.loads(line) for line in path.read_bytes().splitlines() if line.strip()
         ]
-    return json.loads((directory / "train_info.json").read_bytes())["log"]
+    info = directory / "train_info.json"
+    if info.exists():
+        history = json.loads(info.read_bytes())["log"]
+    else:
+        states = list(directory.glob("checkpoints/checkpoint-*/trainer_state.json"))
+        if not states:
+            return events
+        latest = max(states, key=lambda p: int(p.parent.name.split("-")[-1]))
+        history = json.loads(latest.read_bytes())["log_history"]
+    return merge_history(history, events)
 
 
 def main():

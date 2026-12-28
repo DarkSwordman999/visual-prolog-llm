@@ -1,5 +1,5 @@
 import unittest
-from src.eval.training_stats import summarize
+from src.eval.training_stats import merge_history, summarize
 
 
 class TrainingStats(unittest.TestCase):
@@ -30,3 +30,14 @@ class TrainingStats(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 list(summarize([start, other], "test"))
+
+    def test_gap_recovery(self):
+        history = [dict(step=i, epoch=i / 3, loss=1 / i) for i in range(1, 4)]
+        events = [history[0], dict(history[2], elapsed_s=42)]
+        self.assertEqual(list(summarize(events, "test"))[0]["missing_steps"], 1)
+        merged = merge_history(history, events)
+        self.assertEqual(merged[-1]["elapsed_s"], 42)
+        self.assertNotIn("elapsed_s", merged[1])
+        self.assertEqual(list(summarize(merged, "test"))[0]["missing_steps"], 0)
+        with self.assertRaises(ValueError):
+            merge_history(history, [dict(history[0], loss=3)])

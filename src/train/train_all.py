@@ -34,7 +34,7 @@ import hashlib
 import subprocess
 from importlib.metadata import version
 
-import torch
+PREFLIGHT = sys.argv[1:] == ["--preflight"]
 
 # ---------- Параметры ----------
 MODEL = os.environ.get("VP_MODEL", "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit")
@@ -69,23 +69,25 @@ def step(text):
 
 
 # ---------- 1. Окружение ----------
-step("1/6 Проверка GPU и Google Диска")
-if not torch.cuda.is_available():
-    raise RuntimeError("Нет GPU: «Среда выполнения» → «Сменить среду выполнения» → T4 GPU")
-print("GPU:", torch.cuda.get_device_name(0))
-IN_COLAB = True
-try:
-    from google.colab import drive, files
-    if USE_DRIVE:
-        if not os.path.isdir("/content/drive/MyDrive"):
-            drive.mount("/content/drive")
-    else:
-        OUT_DIR = "/content/results"
-        print("Без Google Диска: результат в", OUT_DIR, "и скачается в браузер")
-except ImportError:
-    IN_COLAB = False
-    OUT_DIR = os.environ.get("VP_OUT_DIR", str(REPO / "runs"))
-    print("Не Colab: результат будет в", OUT_DIR)
+if not PREFLIGHT:
+    import torch
+    step("1/6 Проверка GPU и Google Диска")
+    if not torch.cuda.is_available():
+        raise RuntimeError("Нет GPU: «Среда выполнения» → «Сменить среду выполнения» → T4 GPU")
+    print("GPU:", torch.cuda.get_device_name(0))
+    IN_COLAB = True
+    try:
+        from google.colab import drive, files
+        if USE_DRIVE:
+            if not os.path.isdir("/content/drive/MyDrive"):
+                drive.mount("/content/drive")
+        else:
+            OUT_DIR = "/content/results"
+            print("Без Google Диска: результат в", OUT_DIR, "и скачается в браузер")
+    except ImportError:
+        IN_COLAB = False
+        OUT_DIR = os.environ.get("VP_OUT_DIR", str(REPO / "runs"))
+        print("Не Colab: результат будет в", OUT_DIR)
 
 # ---------- 2. Данные ----------
 step("2/6 Данные")
@@ -94,7 +96,7 @@ if DATA_MODE not in {"all", "textbook", "github"}:
 if not RUN_NAME or RUN_NAME in {".", ".."} or pathlib.Path(RUN_NAME).name != RUN_NAME:
     raise ValueError("VP_RUN_NAME должен быть именем каталога")
 save_dir = pathlib.Path(OUT_DIR) / RUN_NAME
-if save_dir.exists():
+if not PREFLIGHT and save_dir.exists():
     raise FileExistsError(f"Укажите новое VP_RUN_NAME, уже есть {save_dir}")
 
 use_pfc = (DATA_MODE == "all" and os.environ.get("VP_USE_PFC", "1") == "1"
@@ -141,6 +143,19 @@ examples = [[{"role": "system", "content": SYSTEM}, {"role": "user", "content": 
              {"role": "assistant", "content": answer(r)}] for r in rows]
 print(f"Режим {DATA_MODE}: примеров {len(examples)}, отложено алгоритмов {len(held_out)}")
 
+bench = json.loads((REPO / "results" / "benchmark_v2.json").read_bytes())
+if PREFLIGHT:
+    for group, field in ((bench, "expected_numbers"), (held_out, "expected_output")):
+        if not group or len({r["id"] for r in group}) != len(group):
+            raise ValueError("Пустой набор или повтор идентификаторов")
+        for r in group:
+            if not r["instruction"].strip() or not r[field]:
+                raise ValueError(f"Нет задания или эталона {r['id']}")
+    if not examples or any(not r["instruction"].strip() or not code_key(r) for r in rows):
+        raise ValueError("Пустой пример обучения")
+    print(f"OK: {len(bench)} задач, {len(held_out)} алгоритмов, до токенизации {len(rows)} примеров")
+    sys.exit(0)
+
 # ---------- 3. Модель и ответы до обучения ----------
 step("3/6 Загрузка модели " + MODEL)
 from unsloth import FastLanguageModel  # noqa: E402
@@ -153,7 +168,7 @@ model = FastLanguageModel.get_peft_model(
     target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
     use_gradient_checkpointing="unsloth", random_state=SEED)
 
-bench = json.load(open(REPO / "results" / "benchmark_v2.json", encoding="utf-8"))
+
 
 
 def ask(question, max_new_tokens=1024):
@@ -163,6 +178,12 @@ def ask(question, max_new_tokens=1024):
     return tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
 
 
+def save_answers(rows):
+    temporary = answers_path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+    temporary.replace(answers_path)
+
+
 def evaluate(label):
     FastLanguageModel.for_inference(model)
     t0, res = time.time(), []
@@ -170,11 +191,13 @@ def evaluate(label):
         res.append({"model": label, "kind": "benchmark", "id": t["id"], "category": t["category"],
                     "instruction": t["instruction"], "stdin": t.get("stdin", ""),
                     "expected_numbers": t["expected_numbers"], "answer": ask(t["instruction"])})
+        save_answers(answers + res)
         print(f"  {label} {len(res)}/{len(bench) + len(held_out)}", end="\r", flush=True)
     for r in held_out:
         res.append({"model": label, "kind": "held_out_algorithm", "id": r["id"], "title": r.get("title", ""),
                     "instruction": r["instruction"], "stdin": r.get("stdin", ""),
                     "expected_output": r.get("expected_output", ""), "answer": ask(r["instruction"])})
+        save_answers(answers + res)
         print(f"  {label} {len(res)}/{len(bench) + len(held_out)}", end="\r", flush=True)
     print(f"\n  {label}: {len(res)} ответов за {(time.time() - t0) / 60:.0f} мин")
     return res
@@ -186,7 +209,6 @@ answers = []
 if EVAL_BASE:
     step("3/6 Ответы исходной модели (до обучения)")
     answers = evaluate("base")
-    json.dump(answers, open(answers_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 FastLanguageModel.for_training(model)
 
 # ---------- 4. Обучение ----------
@@ -240,7 +262,6 @@ json.dump({"seed": SEED, "sha256": hashes, "validation_examples": len(valid),
           open(save_dir / "train_info.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 step("6/6 Ответы обученной модели")
 answers += evaluate("tuned")
-json.dump(answers, open(answers_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 # ---------- 6. Сохранение ----------
 try:

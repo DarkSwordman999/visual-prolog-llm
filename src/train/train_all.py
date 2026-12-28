@@ -29,6 +29,11 @@ import random
 import time
 import zipfile
 
+import sys
+import hashlib
+import subprocess
+from importlib.metadata import version
+
 import torch
 
 # ---------- Параметры ----------
@@ -50,6 +55,9 @@ DOWNLOAD_LORA = os.environ.get("VP_DOWNLOAD_LORA", "1") == "1"
 SEED = 3407
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "src/train"))
+from split_data import code_key, split_examples
+
 DATA = REPO / "data" / "dataset"
 SYSTEM = ("Ты — опытный программист на Visual Prolog 11. Отвечай по-русски. Сначала кратко объясни идею решения, "
           "затем приведи законченную программу в блоке ```visualprolog. Консольная программа — это файл main.pro: "
@@ -62,7 +70,8 @@ def step(text):
 
 # ---------- 1. Окружение ----------
 step("1/6 Проверка GPU и Google Диска")
-assert torch.cuda.is_available(), "Нет GPU: «Среда выполнения» → «Сменить среду выполнения» → T4 GPU"
+if not torch.cuda.is_available():
+    raise RuntimeError( "Нет GPU: «Среда выполнения» → «Сменить среду выполнения» → T4 GPU")
 print("GPU:", torch.cuda.get_device_name(0))
 IN_COLAB = True
 try:
@@ -75,28 +84,36 @@ try:
         print("Без Google Диска: результат в", OUT_DIR, "и скачается в браузер")
 except ImportError:
     IN_COLAB = False
-    OUT_DIR = str(REPO / "runs")
+    OUT_DIR = os.environ.get("VP_OUT_DIR", str(REPO / "runs"))
     print("Не Colab: результат будет в", OUT_DIR)
 
 # ---------- 2. Данные ----------
 step("2/6 Данные")
-use_pfc = DATA_MODE == "all" and os.path.exists(DRIVE_ZIP)
+if DATA_MODE not in {"all", "textbook", "github"}:
+    raise ValueError("VP_DATA_MODE: all, textbook, github")
+if not RUN_NAME or RUN_NAME in {".", ".."} or pathlib.Path(RUN_NAME).name != RUN_NAME:
+    raise ValueError("VP_RUN_NAME должен быть именем каталога")
+save_dir = pathlib.Path(OUT_DIR) / RUN_NAME
+if save_dir.exists():
+    raise FileExistsError(f"Укажите новое VP_RUN_NAME, уже есть {save_dir}")
+
+use_pfc = (DATA_MODE == "all" and os.environ.get("VP_USE_PFC", "1") == "1"
+           and os.path.isfile(DRIVE_ZIP))
+parts = {}
+for name in ("algorithms", "textbook_pairs", "textbook_code", "github_code"):
+    parts[name] = (DATA / f"{name}.jsonl").read_bytes()
 if use_pfc:
-    with zipfile.ZipFile(DRIVE_ZIP) as z:
-        for name in z.namelist():
-            if name.endswith(".jsonl") and "/pfc_" in name:
-                (DATA / pathlib.Path(name).name).write_bytes(z.read(name))
-    print("Часть PFC взята из", DRIVE_ZIP)
-elif DATA_MODE == "all":
-    print("Архива с PFC нет (", DRIVE_ZIP, ") — обучение без PFC")
-
-
-def load(name):
-    path = DATA / f"{name}.jsonl"
-    return [json.loads(line) for line in open(path, encoding="utf-8")] if path.exists() else []
-
-
-parts = {n: load(n) for n in ["algorithms", "textbook_pairs", "textbook_code", "github_code", "pfc_pairs", "pfc_code"]}
+    with zipfile.ZipFile(DRIVE_ZIP) as archive:
+        for name in ("pfc_code", "pfc_pairs"):
+            matches = [f for f in archive.namelist() if pathlib.PurePosixPath(f).name == name + ".jsonl"]
+            if len(matches) != 1:
+                raise ValueError(f"Ожидался один файл {name}.jsonl")
+            parts[name] = archive.read(matches[0])
+print("Используется PFC:", use_pfc)
+hashes = {k: hashlib.sha256(v).hexdigest() for k, v in parts.items()}
+parts = {k: [json.loads(line) for line in v.splitlines() if line.strip()] for k, v in parts.items()}
+if not all(parts.values()):
+    raise ValueError("Обнаружен пустой источник данных")
 for n, rows in parts.items():
     print(f"  {n:15} {len(rows):5}")
 
@@ -107,9 +124,11 @@ train_algos = [r for i, r in enumerate(algos) if i % 8 != 7]
 sources = {"all": ["textbook_pairs", "textbook_code", "github_code"] + (["pfc_pairs", "pfc_code"] if use_pfc else []),
            "textbook": ["textbook_pairs", "textbook_code"],
            "github": ["github_code"]}[DATA_MODE]
-rows = train_algos * ALGO_REPEAT if DATA_MODE == "all" else []
+rows = train_algos.copy() if DATA_MODE == "all" else []
 for n in sources:
     rows += [r for r in parts[n] if USE_LEGACY or r.get("dialect") != "legacy"]
+excluded = {code_key(r) for r in held_out}
+rows = [r for r in rows if code_key(r) not in excluded]
 random.shuffle(rows)
 
 
@@ -161,8 +180,7 @@ def evaluate(label):
     return res
 
 
-save_dir = pathlib.Path(OUT_DIR) / RUN_NAME
-save_dir.mkdir(parents=True, exist_ok=True)
+save_dir.mkdir(parents=True, exist_ok=False)
 answers_path = save_dir / f"answers_{RUN_NAME}.json"
 answers = []
 if EVAL_BASE:
@@ -178,10 +196,12 @@ from trl import SFTConfig, SFTTrainer  # noqa: E402
 
 texts = [tokenizer.apply_chat_template(e, tokenize=False) for e in examples]
 lengths = [len(tokenizer(t).input_ids) for t in texts]
-fits = [t for t, n in zip(texts, lengths) if n <= MAX_SEQ_LENGTH]
-print(f"Пропущено длиннее {MAX_SEQ_LENGTH} токенов: {len(texts) - len(fits)}; токенов за эпоху: "
+fits = [n for n in lengths if n <= MAX_SEQ_LENGTH]
+print(f"Пропущено длиннее {MAX_SEQ_LENGTH} токенов: {len(texts) - len(fits)}; токенов до разбиения и повторов: "
       f"{sum(n for n in lengths if n <= MAX_SEQ_LENGTH):,}".replace(",", " "))
-ds = Dataset.from_dict({"text": fits}).train_test_split(test_size=0.03, seed=SEED)
+pairs = [(row, text) for row, text, n in zip(rows, texts, lengths) if n <= MAX_SEQ_LENGTH]
+train, valid = split_examples(pairs, SEED, ALGO_REPEAT)
+ds = {"train": Dataset.from_dict({"text": train}), "test": Dataset.from_dict({"text": valid})}
 
 cfg_params = inspect.signature(SFTConfig.__init__).parameters
 length_arg = {"max_length" if "max_length" in cfg_params else "max_seq_length": MAX_SEQ_LENGTH}
@@ -190,12 +210,12 @@ tok_arg = {"processing_class" if "processing_class" in inspect.signature(SFTTrai
 trainer = SFTTrainer(
     model=model, train_dataset=ds["train"], eval_dataset=ds["test"], **tok_arg,
     args=SFTConfig(
-        output_dir="outputs", dataset_text_field="text", packing=False, **length_arg,
+        output_dir=str(save_dir / "checkpoints"), dataset_text_field="text", packing=False, **length_arg,
         per_device_train_batch_size=2, gradient_accumulation_steps=8,
         num_train_epochs=EPOCHS, learning_rate=LEARNING_RATE, lr_scheduler_type="cosine", warmup_ratio=0.03,
         optim="adamw_8bit", weight_decay=0.01, seed=SEED,
         fp16=not torch.cuda.is_bf16_supported(), bf16=torch.cuda.is_bf16_supported(),
-        logging_steps=10, eval_strategy="steps", eval_steps=100, save_strategy="steps", save_steps=100,
+        logging_steps=10, eval_strategy="epoch", save_strategy="epoch",
         save_total_limit=2, load_best_model_at_end=True, metric_for_best_model="eval_loss", report_to="none"))
 trainer = train_on_responses_only(trainer, instruction_part="<|im_start|>user\n",
                                   response_part="<|im_start|>assistant\n")
@@ -206,19 +226,23 @@ print(f"Обучение заняло {stats.metrics['train_runtime'] / 60:.0f} 
       f"{min(eval_losses) if eval_losses else '—'}")
 
 # ---------- 5. Ответы после обучения ----------
-step("5/6 Ответы обученной модели")
-answers += evaluate("tuned")
-json.dump(answers, open(answers_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-
-# ---------- 6. Сохранение ----------
-step("6/6 Сохранение")
+step("5/6 Сохранение адаптера")
 model.save_pretrained(save_dir / "lora")
 tokenizer.save_pretrained(save_dir / "lora")
-json.dump({"model": MODEL, "epochs": EPOCHS, "lr": LEARNING_RATE, "lora_rank": LORA_RANK,
+json.dump({"seed": SEED, "sha256": hashes, "validation_examples": len(valid),
+           "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+           if (REPO / ".git").exists() else None,
+           "packages": {k: version(k) for k in ("torch", "unsloth", "trl", "datasets", "transformers", "peft")},
+           "model": MODEL, "epochs": EPOCHS, "lr": LEARNING_RATE, "lora_rank": LORA_RANK,
            "max_seq_length": MAX_SEQ_LENGTH, "algo_repeat": ALGO_REPEAT, "data_mode": DATA_MODE,
            "use_pfc": use_pfc, "use_legacy": USE_LEGACY, "train_examples": len(ds["train"]),
            "best_eval_loss": min(eval_losses) if eval_losses else None, "log": log},
           open(save_dir / "train_info.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+step("6/6 Ответы обученной модели")
+answers += evaluate("tuned")
+json.dump(answers, open(answers_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+# ---------- 6. Сохранение ----------
 try:
     import matplotlib
     matplotlib.use("Agg")
@@ -233,6 +257,8 @@ try:
     plt.savefig(save_dir / "loss.png", dpi=120, bbox_inches="tight")
 except Exception as e:  # график не обязателен
     print("График не построен:", e)
+if os.environ.get("VP_SAVE_MERGED") == "1":
+    model.save_pretrained_merged(str(save_dir / "merged_16bit"), tokenizer, save_method="merged_16bit")
 if SAVE_GGUF:
     model.save_pretrained_gguf(str(save_dir / "gguf"), tokenizer, quantization_method="q4_k_m")
 print("Сохранено в", save_dir)
@@ -243,5 +269,6 @@ if IN_COLAB:
         import shutil
         lora_zip = shutil.make_archive(str(save_dir / f"lora_{RUN_NAME}"), "zip", save_dir / "lora")
         files.download(lora_zip)
+    files.download(str(save_dir / "train_info.json"))
     files.download(str(answers_path))
     print("\nФайл ответов скачивается в папку «Загрузки». Готово.")

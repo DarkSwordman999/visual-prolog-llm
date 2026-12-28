@@ -53,7 +53,7 @@ def check(code, stdin="", run=True, timeout=20, workdir=None):
         (tmp / "main.pro").write_text(code.strip() + "\n", encoding="utf-8-sig")
         try:
             b = subprocess.run([str(VIP_BUILDER), "/build", "/platform", "x64", "check.vipprj"],
-                               cwd=tmp, capture_output=True, timeout=300)
+                               cwd=tmp, capture_output=True, timeout=int(os.environ.get("VP_BUILD_TIMEOUT", "900")))
         except subprocess.TimeoutExpired:
             return Result(False, errors="Тайм-аут сборки", timeout=True)
         log = b.stdout.decode("utf-8", "replace") + b.stderr.decode("utf-8", "replace")

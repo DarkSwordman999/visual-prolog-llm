@@ -1,0 +1,609 @@
+[
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b01_even_sum",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит сумму всех чётных чисел от 1 до 100. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   2550
+  ],
+  "answer": "Конечно! Вот как можно написать консольную программу на Visual Prolog, которая вычисляет сумму всех чётных чисел от 1 до 100 и выводит результат:\n\n```visualprolog\n% Определение класса main\nimplement main\n\n% Раздел class predicates для своих предикатов\nclass predicates\n    sumEvenNumbers : integer.\n\n% Предикат для вычисления суммы чётных чисел\npredicates\n    sumEvenNumbers : integer.\n\n% Предикат run(), который будет вызываться при запуске программы\npredicates\n    run : ().\n\n% Предикат goal(), который указывает, какой предикат должен быть вызван при запуске программы\ngoal\n    console::runUtf8(main::run).\n\n% Реализация предиката run()\nclauses\n    run() :-\n        Sum is sumEvenNumbers(),\n        console::writeLine(\"Сумма всех чётных чисел от 1 до 100: \", Sum).\n\n% Реализация предиката sumEvenNumbers()\nclauses\n    sumEvenNumbers() :-\n        sumEvenNumbers(1, 0).\n\n% Вспомогательный предикат для рекурсивного вычисления суммы чётных чисел\nclauses\n    sumEvenNumbers(N, Acc) :-\n        N > 100,\n        !,\n        Acc.\n    sumEvenNumbers(N, Acc) :-\n        N mod 2 =:= 0,\n        NewAcc is Acc + N,\n        sumEvenNumbers(N + 1, NewAcc).\n    sumEvenNumbers(N, Acc) :-\n        sumEvenNumbers(N + 1, Acc).\n```\n\nЭта программа использует рекурсию для вычисления суммы всех чётных чисел от 1 до 100. В функции `sumEvenNumbers` мы проверяем, является ли текущее число чётным, и если да, добавляем его к аккумулятору. Если число нечётное, просто переходим к следующему числу. Когда мы достигаем 100, возвращаем аккумулированную сумму.",
+  "input_tokens": 152,
+  "output_tokens": 468,
+  "seconds": 27.62133865599992,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b02_divisor_count",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит количество делителей числа 360. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   24
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Нам нужно найти все делители числа 360.\n2. Для этого мы будем перебирать все числа от 1 до 360 и проверять, является ли число делителем 360.\n3. Если число является делителем, мы увеличиваем счетчик делителей.\n4. В конце программы выводим количество найденных делителей.\n\n### Код программы:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : ().\n\n% Определение предиката run()\npredicates\n    run : ().\n\n% Определение предиката для подсчета делителей\npredicates\n    countDivisors : (integer number) -> integer.\n\n% Определение предиката для вывода результата\npredicates\n    printResult : (integer count).\n\n% Определение предиката для проверки делителя\npredicates\n    isDivisor : (integer number, integer divisor) -> boolean.\n\n% Определение предиката для запуска программы\ngoal console::runUtf8(main::run).\n\n% Реализация предиката run()\nclauses\n    run() :-\n        Number = 360,\n        Count = countDivisors(Number),\n        printResult(Count).\n\n% Реализация предиката countDivisors\nclauses\n    countDivisors(Number) :-\n        Count = 0,\n        for(Divisor from 1 to Number, isDivisor(Number, Divisor), Count = Count + 1),\n        return(Count).\n\n% Реализация предиката isDivisor\nclauses\n    isDivisor(Number, Divisor) :-\n        Number mod Divisor =:= 0,\n        return(true).\n    isDivisor(_, _) :-\n        return(false).\n\n% Реализация предиката printResult\nclauses\n    printResult(Count) :-\n        write(\"Количество делителей числа 360: \", Count).\n\nend implement main\n```\n\n### Объяснение кода:\n1. **countDivisors**: Этот предикат принимает число и возвращает количество его делителей. Он использует цикл `for` для перебора всех чисел от 1 до `Number` и проверяет, является ли каждое из них делителем с помощью предиката `isDivisor`.\n2. **isDivisor**: Этот предикат проверяет, является ли число `divisor` делителем числа `number`. Если `number mod divisor =:= 0`, то `divisor` является делителем.\n3. **printResult**: Этот предикат выводит результат на экран.\n4. **run**: Это основной предикат, который вызывает `countDivisors` для числа 360 и передает результат в `printResult`.\n\nЭта программа будет выводить количество делителей числа 360 в консоль.",
+  "input_tokens": 146,
+  "output_tokens": 655,
+  "seconds": 32.43184845799999,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b03_armstrong",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит через пробел все трёхзначные числа Армстронга (число равно сумме кубов своих цифр). Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   153,
+   370,
+   371,
+   407
+  ],
+  "answer": "Консольная программа на Visual Prolog, которая выводит все трехзначные числа Армстронга, будет состоять из нескольких частей:\n\n1. Предиката для проверки, является ли число Армстронговым.\n2. Предиката для генерации и проверки всех трехзначных чисел.\n3. Основной предикат `run`, который вызывает предикат для генерации и вывода чисел Армстронга.\n\nВот полный код программы:\n\n```visualprolog\n% Определение класса main\nimplement main\n\n% Раздел class predicates для своих предикатов\nclass predicates\n    isArmstrong : integer -> boolean.\n    printArmstrongNumbers : none.\n    run : none.\ngoal console::runUtf8(main::run).\n\n% Предикат для проверки, является ли число Армстронговым\npredicates isArmstrong : integer -> boolean.\nisArmstrong(N) :-\n    D1 = N mod 10,\n    D2 = (N div 10) mod 10,\n    D3 = N div 100,\n    N =:= D1^3 + D2^3 + D3^3.\n\n% Предикат для вывода всех трехзначных чисел Армстронга\npredicates printArmstrongNumbers : none.\nprintArmstrongNumbers :-\n    for I from 100 to 999 do\n        if isArmstrong(I) then\n            write(I),\n            write(\" \")\n        end if\n    end for.\n\n% Основной предикат run\npredicates run : none.\nrun :-\n    printArmstrongNumbers(),\n    write(\"\\n\").\n```\n\nЭта программа работает следующим образом:\n1. Предикат `isArmstrong` проверяет, является ли число Армстронговым, сравнивая его с суммой кубов своих цифр.\n2. Предикат `printArmstrongNumbers` генерирует все трехзначные числа и использует предикат `isArmstrong` для проверки каждого числа. Если число является Армстронговым, оно выводится на экран.\n3. Предикат `run` вызывает `printArmstrongNumbers` и добавляет символ новой строки в конце.\n\nКогда вы запустите эту программу, она выведет все трехзначные числа Армстронга, разделенные пробелами.",
+  "input_tokens": 164,
+  "output_tokens": 534,
+  "seconds": 28.32759765200001,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b04_digit_product",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит произведение цифр числа 2345. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   120
+  ],
+  "answer": "Конечно! Вот пример консольной программы на Visual Prolog, которая вычисляет произведение цифр числа 2345 и выводит результат:\n\n```visualprolog\nimplement main\n\n% Определение класса предикатов\nclass predicates\n    run : ().\n\n% Определение предиката run\npredicates\n    multiplyDigits : (integer) -> integer.\n\n% Определение предиката для запуска программы\ngoal console::runUtf8(main::run).\n\n% Реализация предиката run\nclauses\n    run() :-\n        Number = 2345,\n        Result = multiplyDigits(Number),\n        console::writeLine(Result).\n\n% Реализация предиката multiplyDigits\nclauses\n    multiplyDigits(0) :-\n        true.\n    multiplyDigits(N) :-\n        D = N mod 10,\n        Rest = N div 10,\n        multiplyDigits(Rest, D).\n\n% Вспомогательный предикат для рекурсивного умножения\nclauses\n    multiplyDigits(0, Acc) :-\n        Acc.\n    multiplyDigits(N, Acc) :-\n        NewAcc = Acc * (N mod 10),\n        Rest = N div 10,\n        multiplyDigits(Rest, NewAcc).\n```\n\nЭта программа состоит из следующих частей:\n1. Предикат `run` вызывает функцию `multiplyDigits` для числа 2345 и выводит результат.\n2. Предикат `multiplyDigits` рекурсивно вычисляет произведение цифр числа.\n3. Вспомогательный предикат `multiplyDigits/2` используется для хранения текущего аккумулятора.\n\nКогда вы запустите эту программу, она выведет произведение цифр числа 2345, что равно 120.",
+  "input_tokens": 147,
+  "output_tokens": 405,
+  "seconds": 21.056079924000073,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b05_lcm_range",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит наименьшее число, делящееся без остатка на все числа от 1 до 10. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   2520
+  ],
+  "answer": "Для решения этой задачи нам нужно найти наименьшее число, которое делится без остатка на все числа от 1 до 10. Это число называется наименьшим общим кратным (LCM) этих чисел.\n\nВот как можно реализовать это на Visual Prolog:\n\n1. Напишем предикат для вычисления наибольшего общего делителя (GCD) двух чисел.\n2. Используем GCD для вычисления LCM.\n3. Найдем LCM всех чисел от 1 до 10.\n\nВот полный код программы:\n\n```visualprolog\nimplement main\n\n% Предикат для вычисления наибольшего общего делителя (GCD)\nclass predicates\n    gcd : (integer, integer) -> integer.\n    lcm : (integer, integer) -> integer.\n    findSmallestDivisible : () -> integer.\n\n% Предикат для вычисления наименьшего общего делителя (LCM)\npredicates lcm : (integer, integer) -> integer.\n\n% Предикат для нахождения наименьшего числа, делящегося без остатка на все числа от 1 до 10\npredicates findSmallestDivisible : () -> integer.\n\n% Основной предикат программы\npredicates run : () -> integer.\n\n% Предикат для запуска программы из консоли\ngoal console::runUtf8(main::run).\n\n% Реализация предиката gcd\nclauses gcd(X, Y) = Y when X mod Y =:= 0.\nclauses gcd(X, Y) = gcd(Y, X mod Y).\n\n% Реализация предиката lcm\nclauses lcm(X, Y) = (X * Y) div gcd(X, Y).\n\n% Реализация предиката findSmallestDivisible\nclauses findSmallestDivisible() = findSmallestDivisible(1, 2).\n\nclauses findSmallestDivisible(Current, N) :-\n    Next = lcm(Current, N),\n    findSmallestDivisible(Next, N + 1).\n\nclauses findSmallestDivisible(Current, 11) :-\n    return(Current).\n\n% Реализация предиката run\nclauses run() :-\n    Result = findSmallestDivisible(),\n    write(Result),\n    nl.\n```\n\nЭта программа работает следующим образом:\n1. Предикат `gcd` вычисляет наибольший общий делитель двух чисел.\n2. Предикат `lcm` вычисляет наименьшее общее кратное двух чисел.\n3. Предикат `findSmallestDivisible` рекурсивно находит наименьшее число, делящееся без остатка на все числа от 1 до 10.\n4. Предикат `run` запускает программу и выводит результат.\n\nКогда вы запустите эту программу, она выведет наименьшее число, делящееся без остатка на все числа от 1 до 10.",
+  "input_tokens": 164,
+  "output_tokens": 680,
+  "seconds": 35.17337411599999,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b06_prime_sum",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит сумму всех простых чисел меньше 50. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   328
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Написать предикат `isPrime/1`, который проверяет, является ли число простым.\n2. Написать предикат `sumPrimes/1`, который суммирует все простые числа меньше заданного значения (в данном случае 50).\n3. В предикате `run/0` вызвать `sumPrimes/1` и вывести результат.\n\n### Код программы:\n\n```visualprolog\n% Определение класса main\nimplement main\n\n% Раздел class predicates для своих предикатов\nclass predicates\n    isPrime : integer -> boolean.\n    sumPrimes : integer -> integer.\n    run : nonterm.\n\n% Предикат run(), который будет запускаться при выполнении программы\npredicates\n    run : nonterm.\n\n% Предикат goal, который указывает, какой предикат должен быть запущен при запуске программы\ngoal console::runUtf8(main::run).\n\n% Предикат isPrime, который проверяет, является ли число простым\npredicates(isPrime)\n    isPrime : integer -> boolean.\n\nclauses(isPrime)\n    isPrime(2) :- true.\n    isPrime(N) :-\n        N > 2,\n        for(I, 2, sqrt(N), I + 1, not divisible(N, I)).\n\n% Предикат sumPrimes, который суммирует все простые числа меньше заданного значения\npredicates(sumPrimes)\n    sumPrimes : integer -> integer.\n\nclauses(sumPrimes)\n    sumPrimes(N) :-\n        sumPrimes(N, 2, 0).\n\nclauses(sumPrimes)\n    sumPrimes(N, Current, Sum) :-\n        Current < N,\n        isPrime(Current),\n        NewSum = Sum + Current,\n        sumPrimes(N, Current + 1, NewSum).\n    sumPrimes(N, Current, Sum) :-\n        Current < N,\n        not isPrime(Current),\n        sumPrimes(N, Current + 1, Sum).\n\n% Предикат run, который вызывает sumPrimes и выводит результат\npredicates(run)\n    run : nonterm.\n\nclauses(run)\n    run :-\n        Sum = sumPrimes(50),\n        write(Sum).\n\nend implement main\n```\n\n### Объяснение кода:\n1. **isPrime/1**: Этот предикат проверяет, является ли число простым. Он использует цикл для проверки делителей от 2 до квадратного корня из числа.\n2. **sumPrimes/1**: Этот предикат суммирует все простые числа меньше заданного значения. Он рекурсивно вызывает себя, увеличивая текущее число и добавляя его к сумме, если оно простое.\n3. **run/0**: Этот предикат вызывает `sumPrimes/1` с аргументом 50 и выводит результат.\n\nЭта программа будет выводить сумму всех простых чисел меньше 50.",
+  "input_tokens": 147,
+  "output_tokens": 685,
+  "seconds": 36.48217796199992,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b07_triangular_count",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит, сколько треугольных чисел (1, 3, 6, 10, …) меньше 100. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   13
+  ],
+  "answer": "Консольная программа на Visual Prolog будет содержать следующие элементы:\n\n1. Реализация модуля `main`.\n2. Определение предиката `run`, который будет генерировать треугольные числа и считать их количество, пока они не превышают 100.\n3. Определение цели `console::runUtf8(main::run)` для запуска программы из командной строки.\n\nВот полный код программы:\n\n```visualprolog\n% main.pro\n\nimplement main\n\n% Предикат для генерации треугольных чисел и подсчета их количества\nclass predicates\n    countTriangleNumbers : integer.\n\n% Предикат для запуска программы\npredicates\n    run : none.\n\n% Основной предикат программы\ngoal\n    console::runUtf8(main::run).\n\n% Предикат для подсчета треугольных чисел\ncountTriangleNumbers : integer = \n    countTriangleNumbers(1, 1, 0).\n\n% Вспомогательный предикат для генерации треугольных чисел\ncountTriangleNumbers : integer = (N, Sum, Count) ->\n    NextSum = Sum + N,\n    if NextSum >= 100 then\n        Count\n    else\n        countTriangleNumbers(N + 1, NextSum, Count + 1).\n\n% Предикат для запуска программы\nrun : none =\n    TriangleCount = countTriangleNumbers(),\n    console::writef(\"Количество треугольных чисел меньше 100: %d\\n\", [TriangleCount]).\n```\n\nЭта программа работает следующим образом:\n1. Предикат `countTriangleNumbers` генерирует последовательность треугольных чисел и подсчитывает их количество, пока сумма не превышает 100.\n2. Предикат `run` вызывает `countTriangleNumbers` и выводит результат в консоль.\n\nЧтобы запустить программу, сохраните её в файл `main.pro` и выполните команду `vpl main.pro` в командной строке. Программа выведет количество треугольных чисел, которые меньше 100.",
+  "input_tokens": 166,
+  "output_tokens": 496,
+  "seconds": 26.14504211999997,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b08_binary_to_decimal",
+  "category": "строки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая переводит двоичную запись \"101101\" в десятичное число и выводит его. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   45
+  ],
+  "answer": "Конечно! Вот пример консольной программы на Visual Prolog, которая переводит двоичную запись \"101101\" в десятичное число и выводит его:\n\n```visualprolog\nimplement main\n\n% Определение предиката для перевода двоичной строки в десятичное число\nclass predicates\n    binaryToDecimal : (string) -> integer.\n\n% Определение предиката для вывода результата\nclass predicates\n    printResult : (integer).\n\n% Основной предикат программы\npredicates\n    run.\n\n% Предикат для запуска программы\ngoal console::runUtf8(main::run).\n\n% Реализация предиката run\npredicates\n    run :- console::writeLine(\"Результат: \", printResult(binaryToDecimal(\"101101\"))).\n\n% Реализация предиката binaryToDecimal\npredicates\n    binaryToDecimal : (string) -> integer.\n\nclauses\n    binaryToDecimal(Binary) :-\n        binaryToDecimal(Binary, 0).\n\nclauses\n    binaryToDecimal(\"\", Decimal) :-\n        Decimal = 0.\n    binaryToDecimal(Binary, Decimal) :-\n        Digit = string::charAt(Binary, 0),\n        NewDecimal = Decimal * 2 + (Digit - \"0\"),\n        binaryToDecimal(string::substring(Binary, 1), NewDecimal).\n\n% Реализация предиката printResult\npredicates\n    printResult : (integer) -> string.\n\nclauses\n    printResult(Decimal) :-\n        string::fromInteger(Decimal).\n```\n\nЭта программа состоит из нескольких частей:\n1. Предикат `binaryToDecimal` преобразует строку с двоичным числом в целое десятичное число.\n2. Предикат `printResult` преобразует целое число в строку для вывода.\n3. Предикат `run` запускает программу и выводит результат.\n\nПри запуске программы она будет выводить \"Результат: 45\", так как двоичное число \"101101\" равно 45 в десятичной системе.",
+  "input_tokens": 162,
+  "output_tokens": 472,
+  "seconds": 24.733464450000042,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b09_list_without_multiples",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая удаляет из списка чисел от 1 до 10 все числа, кратные 3, и выводит получившийся список. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   1,
+   2,
+   4,
+   5,
+   7,
+   8,
+   10
+  ],
+  "answer": "Конечно! Вот пример консольной программы на Visual Prolog, которая удаляет из списка чисел от 1 до 10 все числа, кратные 3, и выводит получившийся список:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : ().\n\n% Определение предиката run()\npredicates\n    run : ().\n\n% Определение предиката для удаления чисел, кратных 3\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3, из списка\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3, из списка\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3, из списка\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3, из списка\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3, из списка\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3, из списка\npredicates\n    removeMultiplesOfThree : (list(integer)) -> list(integer).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(integer)).\n\n% Определение предиката для создания списка чисел от 1 до 10\npredicates\n    createList : () -> list(integer).\n\n% Определение предиката для проверки, является ли число кратным 3\npredicates\n    isMultipleOfThree : (integer) -> bool.\n\n% Определение предиката для удаления чисел, кратных 3,",
+  "input_tokens": 167,
+  "output_tokens": 1024,
+  "seconds": 54.03251995200003,
+  "limit_reached": true
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b10_sum_of_squares_list",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит сумму квадратов элементов списка [1, 2, 3, 4]. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   30
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Создаем список `[1, 2, 3, 4]`.\n2. Определяем предикат для вычисления квадрата каждого элемента.\n3. Определяем предикат для суммирования всех квадратов.\n4. Выводим результат.\n\n### Код программы:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    sumOfSquares : (list(integer)) -> integer.\n    square : (integer) -> integer.\n    run : ().\n\n% Реализация предиката sumOfSquares\nsumOfSquares([]) :- 0.\nsumOfSquares([H|T]) :-\n    square(H, Sq),\n    sumOfSquares(T, SumT),\n    Sum is Sq + SumT.\n\n% Реализация предиката square\nsquare(X, X*X).\n\n% Реализация предиката run\nrun() :-\n    List = [1, 2, 3, 4],\n    sumOfSquares(List, Sum),\n    console::write(Sum).\n\n% Определение цели\ngoal console::runUtf8(main::run).\n```\n\n### Объяснение кода:\n1. **sumOfSquares**: Этот предикат рекурсивно вычисляет сумму квадратов элементов списка. Если список пуст (`[]`), он возвращает `0`. В противном случае, он вычисляет квадрат головы списка (`H`) с помощью предиката `square`, а затем рекурсивно вызывает себя для хвоста списка (`T`). Результаты складываются и возвращаются.\n\n2. **square**: Этот предикат вычисляет квадрат числа `X`.\n\n3. **run**: Это основной предикат, который создает список `[1, 2, 3, 4]`, вызывает `sumOfSquares` для этого списка и выводит результат на консоль.\n\n4. **goal console::runUtf8(main::run)**: Это определение цели, которая запускает программу с помощью предиката `run`.\n\nЭта программа будет выводить сумму квадратов элементов списка `[1, 2, 3, 4]`, что равно `30`.",
+  "input_tokens": 157,
+  "output_tokens": 533,
+  "seconds": 28.232151049000095,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b11_first_negative",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит номер (считая с 1) первого отрицательного элемента списка [5, 3, -2, 7, -1]. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   3
+  ],
+  "answer": "Конечно! Вот как можно написать консольную программу на Visual Prolog, которая выводит номер первого отрицательного элемента в списке:\n\n```visualprolog\nimplement main\n\n% Определение предиката для поиска индекса первого отрицательного элемента\nclass predicates\n    findFirstNegative : ([int] -> int).\n\n% Реализация предиката\npredicates\n    findFirstNegative : ([int] -> int).\n\nclauses\n    findFirstNegative([H|T]) :-\n        H < 0,\n        !,\n        1.\n    findFirstNegative([_|T]) :-\n        findFirstNegative(T, 2).\n\n% Предикат для обработки списка и вывода результата\npredicates\n    processList : ([int] -> none).\n\nclauses\n    processList(List) :-\n        Index = findFirstNegative(List),\n        write(Index).\n\n% Основной предикат программы\npredicates\n    run : none.\n\nclauses\n    run() :-\n        List = [5, 3, -2, 7, -1],\n        processList(List).\n\n% Определение цели для запуска программы\ngoal console::runUtf8(main::run).\n```\n\nЭта программа работает следующим образом:\n1. Предикат `findFirstNegative` рекурсивно проходит по списку и возвращает индекс первого отрицательного элемента. Если первый элемент отрицательный, он возвращает 1. Если нет отрицательных элементов, он возвращает 0.\n2. Предикат `processList` вызывает `findFirstNegative` и выводит результат.\n3. Предикат `run` задает список и вызывает `processList`.\n\nКогда вы запустите эту программу, она выведет `3`, так как первый отрицательный элемент `-2` находится на третьем месте в списке (считая с 1).",
+  "input_tokens": 169,
+  "output_tokens": 429,
+  "seconds": 22.895710137999913,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b12_list_union",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит объединение списков [1, 2, 3] и [2, 3, 4, 5] без повторов, сохраняя порядок первого появления. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "answer": "Для решения этой задачи нам нужно объединить два списка, убрать дубликаты и сохранить порядок элементов, который они имеют в первоначальных списках. В Visual Prolog можно использовать предикат `list::union/2` для объединения списков и `list::removeDuplicates/2` для удаления дубликатов.\n\nВот как можно реализовать эту задачу:\n\n```visualprolog\nimplement main\n\n% Определение предиката для объединения списков без дубликатов\nclass predicates\n    run : ().\n\n% Определение предиката для выполнения программы\npredicates\n    unionAndRemoveDuplicates : (list(X), list(X), list(X)).\n\n% Определение предиката для вывода результата\npredicates\n    printResult : (list(X)).\n\n% Основной предикат программы\ngoal console::runUtf8(main::run).\n\n% Реализация основного предиката\nmethods\n    run : ()\n    {\n        % Определение исходных списков\n        list<integer> list1 = [1, 2, 3];\n        list<integer> list2 = [2, 3, 4, 5];\n\n        % Объединение списков и удаление дубликатов\n        list<integer> result;\n        unionAndRemoveDuplicates(list1, list2, result);\n\n        % Вывод результата\n        printResult(result);\n    }\n\n% Реализация предиката для объединения списков без дубликатов\nmethods\n    unionAndRemoveDuplicates : (list(X), list(X), list(X))\n    {\n        % Объединение списков\n        list<X> unionList = list::union(List1, List2);\n\n        % Удаление дубликатов\n        Result = list::removeDuplicates(unionList);\n    }\n\n% Реализация предиката для вывода результата\nmethods\n    printResult : (list(X))\n    {\n        foreach (X in Result)\n            write(X, \" \");\n        writeln();\n    }\n```\n\nЭта программа сначала объединяет два списка `[1, 2, 3]` и `[2, 3, 4, 5]`, а затем удаляет дубликаты, сохраняя порядок элементов. Результат выводится на консоль.",
+  "input_tokens": 177,
+  "output_tokens": 524,
+  "seconds": 27.869625669000015,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b13_list_intersection",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит пересечение списков [1, 2, 3, 4, 5] и [4, 5, 6, 7]. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   4,
+   5
+  ],
+  "answer": "Конечно! Вот пример консольной программы на Visual Prolog, которая находит и выводит пересечение двух списков:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : ().\n\n% Определение предиката run()\npredicates\n    run : ().\n\n% Определение предиката для нахождения пересечения списков\npredicates\n    intersection : (list(X), list(X), list(X)).\n\n% Определение предиката для вывода списка\npredicates\n    printList : (list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X), list(X)).\n\n% Определение предиката для удаления элемента из списка\npredicates\n    remove : (X, list(X), list(X)).\n\n% Определение предиката для проверки наличия элемента в списке\npredicates\n    member : (X, list(X)).\n\n% Определение предиката для добавления элемента в список\npredicates\n    add : (X, list(X",
+  "input_tokens": 169,
+  "output_tokens": 1024,
+  "seconds": 54.322288842000034,
+  "limit_reached": true
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b14_max_adjacent_diff",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит наибольшую по модулю разность соседних элементов списка [1, 7, 3, 10, 2]. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   8
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Нам нужно пройтись по списку и вычислить разность между каждыми двумя соседними элементами.\n2. Затем найти максимальное значение из этих разностей по модулю.\n3. Вывести этот максимальный модуль.\n\n### Реализация:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : ().\n\n% Определение предиката run\npredicates\n    findMaxAbsDifference : ([int] -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов\npredicates\n    maxAbsDifference : (int, int -> int).\n\n% Определение предиката для нахождения модуля числа\npredicates\n    abs : (int -> int).\n\n% Определение предиката для нахождения максимального значения из двух чисел\npredicates\n    max : (int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInList : ([int] -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper : ([int], int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper2 : ([int], int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper3 : ([int], int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper4 : ([int], int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper5 : ([int], int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper6 : ([int], int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper7 : ([int], int, int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper8 : ([int], int, int, int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper9 : ([int], int, int, int, int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper10 : ([int], int, int, int, int, int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper11 : ([int], int, int, int, int, int, int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInListHelper12 : ([int], int, int, int, int, int, int, int, int, int, int, int, int -> int).\n\n% Определение предиката для нахождения максимальной по модулю разности соседних элементов в списке\npredicates\n    maxAbsDifferenceInList",
+  "input_tokens": 167,
+  "output_tokens": 1024,
+  "seconds": 54.14647694900009,
+  "limit_reached": true
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b15_permutation_check",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит 1, если список [3, 1, 2, 5, 4] содержит каждое число от 1 до его длины ровно один раз, и 0 иначе. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   1
+  ],
+  "answer": "Для решения этой задачи нам нужно проверить, содержит ли список числа от 1 до его длины ровно один раз. Мы можем сделать это, создав функцию, которая будет принимать список и возвращать true, если все числа от 1 до длины списка присутствуют в списке ровно один раз, и false в противном случае.\n\nВот как можно реализовать эту программу на Visual Prolog:\n\n```visualprolog\n% Определение модуля\nimplement main\n\n% Определение класса предикатов\nclass predicates\n    run : () -> bool.\n    containsAllNumbers : (list(int)) -> bool.\nend class predicates\n\n% Определение предиката run\npredicates\n    run : () -> bool.\nclauses\n    run() :-\n        List = [3, 1, 2, 5, 4],\n        Result = containsAllNumbers(List),\n        write(Result).\n\n% Определение предиката containsAllNumbers\npredicates\n    containsAllNumbers : (list(int)) -> bool.\nclauses\n    containsAllNumbers(List) :-\n        Length = length(List),\n        Numbers = sequence(1, Length),\n        sort(List, SortedList),\n        SortedList == Numbers.\n\n% Определение основного предиката\ngoal console::runUtf8(main::run).\n```\n\nЭта программа работает следующим образом:\n1. В предикате `run` мы определяем список `[3, 1, 2, 5, 4]` и вызываем предикат `containsAllNumbers`, чтобы проверить, содержит ли он все числа от 1 до его длины.\n2. Предикат `containsAllNumbers` сначала вычисляет длину списка и создает последовательность чисел от 1 до этой длины.\n3. Затем он сортирует исходный список и сравнивает его с созданной последовательностью чисел.\n4. Если отсортированный список совпадает с последовательностью чисел, значит, список содержит все числа от 1 до его длины ровно один раз, и функция возвращает true. Иначе она возвращает false.\n5. Результат проверки выводится на консоль.\n\nЭтот код должен вывести `0`, так как список `[3, 1, 2, 5, 4]` не содержит все числа от 1 до его длины (от 1 до 5).",
+  "input_tokens": 181,
+  "output_tokens": 555,
+  "seconds": 29.246245645000045,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b16_capital_words",
+  "category": "строки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит количество слов, начинающихся с заглавной буквы, в строке \"Мама мыла Раму и Кота\". Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   3
+  ],
+  "answer": "Конечно! Вот как можно написать консольную программу на Visual Prolog, которая подсчитывает количество слов, начинающихся с заглавной буквы, в строке \"Мама мыла Раму и Кота\":\n\n### Идея решения:\n1. Разбить строку на слова.\n2. Проверить каждое слово, начинается ли оно с заглавной буквы.\n3. Подсчитать количество таких слов.\n\n### Законченная программа:\n\n```visualprolog\nimplement main\n\n% Определение предиката для подсчета слов, начинающихся с заглавной буквы\nclass predicates\n    countCapitalWords : (string) -> integer.\n\n% Определение предиката для разбиения строки на слова\nclass predicates\n    splitString : (string, string, list(string)).\n\n% Определение предиката для проверки, начинается ли слово с заглавной буквы\nclass predicates\n    isCapitalWord : (string) -> bool.\n\n% Определение предиката для выполнения программы\npredicates\n    run : ().\n\n% Определение цели для запуска программы из консоли\ngoal console::runUtf8(main::run).\n\n% Реализация предиката для подсчета слов, начинающихся с заглавной буквы\ncountCapitalWords(String) :-\n    splitString(String, \" \", Words),\n    findall(W, member(W, Words) & isCapitalWord(W), CapitalWords),\n    length(CapitalWords, Count),\n    write(Count).\n\n% Реализация предиката для разбиения строки на слова\nsplitString(String, Delimiter, Result) :-\n    splitString(String, Delimiter, [], Result).\n\nsplitString(\"\", _, Acc, Acc) :-\n    reverse(Acc, Result).\nsplitString(String, Delimiter, Acc, Result) :-\n    string::indexOf(String, Delimiter, Index),\n    (   Index =:= -1\n    ->  append(Acc, [String], Result)\n    ;   Prefix = string::substring(String, 0, Index),\n        Suffix = string::substring(String, Index + 1),\n        append(Acc, [Prefix], NewAcc),\n        splitString(Suffix, Delimiter, NewAcc, Result)\n    ).\n\n% Реализация предиката для проверки, начинается ли слово с заглавной буквы\nisCapitalWord(Word) :-\n    string::length(Word) > 0,\n    char::isUpper(string::charAt(Word, 0)).\n\n% Реализация предиката для выполнения программы\nrun() :-\n    String = \"Мама мыла Раму и Кота\",\n    countCapitalWords(String).\n```\n\nЭта программа выполняет следующие шаги:\n1. Разбивает строку на слова с помощью `splitString`.\n2. Проверяет каждое слово с помощью `isCapitalWord`.\n3. Подсчитывает количество слов, начинающихся с заглавной буквы с помощью `findall` и `length`.\n4. Выводит результат с помощью `write`.\n\nВы можете скомпилировать и запустить эту программу в Visual Prolog, и она выведет количество слов, начинающихся с заглавной буквы в строке \"Мама мыла Раму и Кота\".",
+  "input_tokens": 165,
+  "output_tokens": 726,
+  "seconds": 38.179075840999985,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b17_distinct_chars",
+  "category": "строки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит количество различных символов в строке \"abracadabra\". Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   5
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Создадим функцию, которая будет принимать строку и возвращать количество различных символов в ней.\n2. Используем множество (set) для хранения уникальных символов.\n3. Перебираем каждый символ строки и добавляем его в множество.\n4. В конце размер множества будет равен количеству различных символов.\n\n### Код программы:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : () -> bool.\n    countDistinctChars : string -> integer.\n\n% Определение предиката run()\npredicates\n    run : () -> bool.\n\nclauses\n    run() :-\n        String = \"abracadabra\",\n        DistinctCount = countDistinctChars(String),\n        write(\"Количество различных символов: \", DistinctCount),\n        nl,\n        true.\n\n% Определение предиката countDistinctChars()\npredicates\n    countDistinctChars : string -> integer.\n\nclauses\n    countDistinctChars(String) :-\n        Set = set::new(),\n        foreach(Char in String)\n            set::add(Set, Char)\n        end,\n        Result = set::size(Set),\n        Result.\n```\n\n### Объяснение кода:\n1. **countDistinctChars**: Этот предикат принимает строку и возвращает количество различных символов в ней. Он использует множество `set` для хранения уникальных символов. Для каждого символа в строке он добавляет его в множество. В конце возвращается размер множества, который соответствует количеству различных символов.\n\n2. **run**: Это основной предикат, который вызывает `countDistinctChars` для строки \"abracadabra\" и выводит результат.\n\n### Запуск программы:\nДля запуска программы необходимо создать файл `main.pro` с приведенным выше кодом и выполнить его в среде Visual Prolog. Программа выведет количество различных символов в строке \"abracadabra\".",
+  "input_tokens": 149,
+  "output_tokens": 465,
+  "seconds": 24.568956398999944,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b18_digits_in_string",
+  "category": "строки",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит сумму всех цифр, встречающихся в строке \"a1b2c3d10\" (каждая цифра считается отдельно). Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   7
+  ],
+  "answer": "Конечно! Вот пример консольной программы на Visual Prolog, которая суммирует все цифры в строке \"a1b2c3d10\":\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : ().\n\n% Определение предиката run\npredicates\n    sumDigitsInString : (string) -> integer.\n\n% Определение предиката для суммирования цифр в строке\npredicates\n    isDigit : (char) -> boolean.\n    sumDigits : (string, integer) -> integer.\n\n% Основной предикат run\nclauses\n    run() :-\n        String = \"a1b2c3d10\",\n        Sum = sumDigitsInString(String),\n        write(Sum).\n\n% Предикат для суммирования цифр в строке\nclauses\n    sumDigitsInString(String) :-\n        sumDigits(String, 0).\n\n% Предикат для проверки, является ли символ цифрой\nclauses\n    isDigit(Char) :-\n        Char >= '0', Char =< '9'.\n\n% Рекурсивный предикат для суммирования цифр в строке\nclauses\n    sumDigits(\"\", Sum) :-\n        true.\n    sumDigits([Char | Rest], Sum) :-\n        isDigit(Char),\n        NewSum is Sum + (Char - '0'),\n        sumDigits(Rest, NewSum).\n    sumDigits([_ | Rest], Sum) :-\n        sumDigits(Rest, Sum).\n\n% Цель для запуска программы из консоли\ngoal console::runUtf8(main::run).\n```\n\nЭта программа работает следующим образом:\n1. В предикате `run` мы определяем строку \"a1b2c3d10\" и вызываем предикат `sumDigitsInString`, чтобы получить сумму всех цифр в этой строке.\n2. Предикат `sumDigitsInString` вызывает рекурсивный предикат `sumDigits`, который проходит по каждому символу строки и суммирует все цифры.\n3. Предикат `isDigit` проверяет, является ли символ цифрой.\n4. Предикат `sumDigits` рекурсивно проходит по строке, добавляя цифры к сумме.\n\nКогда вы запустите эту программу, она выведет сумму всех цифр в строке \"a1b2c3d10\", что будет 6 (1+2+3+0).",
+  "input_tokens": 168,
+  "output_tokens": 544,
+  "seconds": 28.94196063200002,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b19_vertex_degrees",
+  "category": "графы",
+  "instruction": "Напиши на Visual Prolog консольную программу: неориентированный граф задан рёбрами a-b, a-c, b-c, c-d. Выведи через пробел степени вершин a, b, c, d. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   2,
+   2,
+   3,
+   1
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Создадим представление графа с помощью списков смежности.\n2. Для каждой вершины подсчитаем количество её соседей (степень вершины).\n3. Выведем степени вершин через пробел.\n\n### Реализация:\n\n```visualprolog\n% Определение класса для представления графа\nclass graph\n    % Предикат для добавления ребра в граф\n    predicates\n        addEdge : (atom, atom) -> bool.\n    \n    % Предикат для получения списка смежных вершин\n    predicates\n        getNeighbors : (atom) -> list(atom).\n    \n    % Предикат для подсчета степени вершины\n    predicates\n        degree : (atom) -> integer.\n    \n    % Предикат для инициализации графа\n    predicates\n        init : () -> bool.\n    \n    % Предикат для вывода степеней всех вершин\n    predicates\n        printDegrees : () -> bool.\n    \n    % Предикаты для работы с графом\n    clauses\n        init() :-\n            addEdge(\"a\", \"b\"),\n            addEdge(\"a\", \"c\"),\n            addEdge(\"b\", \"c\"),\n            addEdge(\"c\", \"d\").\n        \n        addEdge(X, Y) :-\n            addEdgeImpl(X, Y),\n            addEdgeImpl(Y, X).\n        \n        addEdgeImpl(X, Y) :-\n            findall(Z, getNeighbors(X, Z), Neighbors),\n            not(member(Y, Neighbors)).\n        \n        getNeighbors(X, Y) :-\n            findall(Y, (getEdges(X, Y), not(getEdges(Y, X))), _).\n        \n        getEdges(X, Y) :-\n            edge(X, Y).\n        \n        degree(X) :-\n            getNeighbors(X, _), count(_).\n        \n        printDegrees() :-\n            write(\"Степени вершин: \"),\n            foreach(V in [\"a\", \"b\", \"c\", \"d\"]) do\n                write(degree(V)),\n                write(\" \")\n            end,\n            writeln().\nend class\n\n% Определение класса main для запуска программы\nimplement main\n    % Предикат для запуска программы\n    predicates\n        run : () -> bool.\n    \n    % Предикат для запуска консольного приложения\n    goal console::runUtf8(main::run).\n\nclauses\n    run() :-\n        graph::init(),\n        graph::printDegrees().\n```\n\n### Объяснение кода:\n1. **Класс `graph`**:\n   - Метод `addEdge` добавляет ребро в граф, учитывая что граф неориентированный.\n   - Метод `getNeighbors` возвращает список смежных вершин для заданной вершины.\n   - Метод `degree` вычисляет степень вершины.\n   - Метод `init` инициализирует граф с заданными ребрами.\n   - Метод `printDegrees` выводит степени всех вершин через пробел.\n\n2. **Класс `main`**:\n   - Метод `run` инициализирует граф и вызывает метод для вывода степеней вершин.\n\nЭта программа создаст неориентированный граф с вершинами `a`, `b`, `c`, `d` и ребрами `a-b`, `a-c`, `b-c`, `c-d`. Затем она выведет степени этих вершин через пробел.",
+  "input_tokens": 178,
+  "output_tokens": 786,
+  "seconds": 41.48891044700008,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b20_tree_sum",
+  "category": "деревья",
+  "instruction": "Напиши на Visual Prolog консольную программу: опиши двоичное дерево доменом и выведи сумму значений в дереве, у которого корень 5, левый потомок 2, правый потомок 8, а у узла 8 левый потомок 6. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   21
+  ],
+  "answer": "Для реализации этой задачи нам нужно определить структуру двоичного дерева и написать функцию для вычисления суммы значений в нем. Дерево будет представлено с помощью рекурсивных структур данных.\n\nВот как можно это сделать на Visual Prolog:\n\n```visualprolog\n% Определяем домен для значений в узлах дерева\ndomains\n    tree = nil | node(int, tree, tree).\n\n% Определяем класс для работы с двоичным деревом\nclass predicates\n    sumTree : tree -> int.\n    createTree : int, tree, tree -> tree.\n\n% Реализация методов класса\nimplement main\n\n% Метод для создания дерева\nmethods\n    createTree(Value, Left, Right) = node(Value, Left, Right).\n\n% Метод для вычисления суммы значений в дереве\nmethods\n    sumTree(nil) = 0.\n    sumTree(node(Value, Left, Right)) = Value + sumTree(Left) + sumTree(Right).\n\n% Метод для запуска программы\nmethods\n    run() :-\n        % Создаем дерево: 5 (2, 8 (6, nil, nil))\n        Tree = createTree(5,\n                           createTree(2, nil, nil),\n                           createTree(8,\n                                      createTree(6, nil, nil),\n                                      nil)),\n        % Вычисляем сумму значений в дереве\n        Sum = sumTree(Tree),\n        % Выводим результат\n        write(Sum).\n\n% Определяем точку входа в программу\ngoal console::runUtf8(main::run).\n```\n\nЭта программа создает двоичное дерево с указанными значениями и вычисляет сумму всех значений в нем. Результат выводится в консоль.",
+  "input_tokens": 193,
+  "output_tokens": 405,
+  "seconds": 21.290471111999977,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b21_grid_paths",
+  "category": "динамическое программирование",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит число путей в сетке 3 × 3 клетки из левого верхнего угла в правый нижний, если ходить можно только вправо и вниз по линиям сетки. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   20
+  ],
+  "answer": "Для решения этой задачи мы можем использовать метод динамического программирования. Мы будем заполнять таблицу, где каждая ячейка будет содержать количество путей до этой ячейки. Количество путей в каждой ячейке равно сумме путей в ячейке слева и в ячейке сверху.\n\nВот как можно реализовать это в Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение класса для решения задачи\nclass predicates\n    run : () is public.\n    countPaths : (integer, integer) is private.\nend class predicates\n\n% Основной метод программы\nmethods\n    run : ()\n    {\n        % Размер сетки 3x3\n        write(countPaths(3, 3)).\n    }\nend methods\n\n% Метод для подсчета путей\nmethods\n    countPaths : (integer X, integer Y) is private\n    {\n        % Базовый случай: если мы находимся в левом верхнем углу, то только один путь\n        if X == 0 and Y == 0 then\n            return 1\n        % Если мы находимся на первой строке или первом столбце, то только один путь\n        else if X == 0 or Y == 0 then\n            return 1\n        % Иначе количество путей равно сумме путей в ячейке слева и в ячейке сверху\n        else\n            return countPaths(X - 1, Y) + countPaths(X, Y - 1)\n        end if.\n    }\nend methods\n\n% Определение цели программы\ngoal console::runUtf8(main::run).\n```\n\nЭта программа использует рекурсию для подсчета количества путей. В базовом случае, если мы находимся в левом верхнем углу сетки, то только один путь. Для всех остальных ячеек количество путей равно сумме путей в ячейке слева и в ячейке сверху.\n\nЗапустив эту программу, она выведет `6`, что является правильным ответом для сетки 3x3.",
+  "input_tokens": 186,
+  "output_tokens": 494,
+  "seconds": 26.14024303300016,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b22_stairs",
+  "category": "динамическое программирование",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит, сколькими способами можно подняться на 10 ступенек, если за шаг можно подняться на 1 или 2 ступеньки. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   89
+  ],
+  "answer": "Для решения этой задачи мы можем использовать метод динамического программирования. Мы будем хранить количество способов подняться на каждую ступеньку в массиве. Количество способов подняться на `n`-ую ступеньку равно сумме способов подняться на `(n-1)`-ую и `(n-2)`-ую ступеньки.\n\nВот как можно реализовать это в Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение предиката для вычисления количества способов\nclass predicates\n    countWays : (integer N) -> integer.\n\n% Определение предиката для запуска программы\npredicates\n    run : ().\n\n% Определение цели для запуска программы из консоли\ngoal console::runUtf8(main::run).\n\n% Реализация предиката для вычисления количества способов\nclauses\n    countWays(0) = 1.\n    countWays(1) = 1.\n    countWays(N) = countWays(N-1) + countWays(N-2) :-\n        N > 1.\n\n% Реализация предиката для запуска программы\nclauses\n    run() :-\n        N = 10,\n        Ways = countWays(N),\n        writef(\"Количество способов подняться на %w ступеньки: %w\\n\", [N, Ways]).\n```\n\nЭта программа использует рекурсию для вычисления количества способов подняться на `N` ступеньки. Предикат `countWays` использует базовые случаи для `N=0` и `N=1`, а также рекуррентное соотношение для всех других значений `N`.\n\nПри запуске программы она выведет количество способов подняться на 10 ступеньки.",
+  "input_tokens": 174,
+  "output_tokens": 426,
+  "seconds": 22.7119145690001,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b23_lis_length",
+  "category": "динамическое программирование",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая выводит длину наибольшей строго возрастающей подпоследовательности списка [10, 9, 2, 5, 3, 7, 101, 18]. Программа должна вывести только ответ.",
+  "stdin": "",
+  "expected_numbers": [
+   4
+  ],
+  "answer": "Для решения этой задачи мы будем использовать динамическое программирование. Мы создадим массив `dp`, где `dp[i]` будет содержать длину наибольшей строго возрастающей подпоследовательности, заканчивающейся на элементе с индексом `i`.\n\nВот как можно реализовать это в Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение предиката для нахождения длины наибольшей строго возрастающей подпоследовательности\nclass predicates\n    findLIS : list(integer) -> integer.\n\n% Реализация предиката\npredicates\n    findLIS : list(integer) -> integer.\n\nclauses\n    findLIS(List) :-\n        Length = length(List),\n        dp = new integer(Length, 1), % Инициализация массива dp значениями 1\n        for I from 1 to Length do\n            for J from 1 to I - 1 do\n                if List[I] > List[J] then\n                    dp[I] = max(dp[I], dp[J] + 1)\n                endIf\n            endFor\n        endFor,\n        Result = max(dp),\n        Result.\n\n% Основной предикат программы\nclauses\n    run() :-\n        List = [10, 9, 2, 5, 3, 7, 101, 18],\n        Result = findLIS(List),\n        write(Result).\n\n% Цель программы\ngoal console::runUtf8(main::run).\n```\n\nЭта программа сначала инициализирует массив `dp` значениями 1, так как самое длинное возрастающее подпоследовательность, заканчивающаяся на любом элементе, состоит из этого элемента. Затем она проходит по всем парам элементов и обновляет массив `dp`, если текущий элемент больше предыдущего. В конце программа выводит максимальное значение из массива `dp`, что и является длиной наибольшей строго возрастающей подпоследовательности.",
+  "input_tokens": 185,
+  "output_tokens": 478,
+  "seconds": 25.549795053000025,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b24_read_sum_to_n",
+  "category": "ввод",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая читает с клавиатуры число N и выводит сумму чисел от 1 до N. Программа должна вывести только ответ.",
+  "stdin": "100\n",
+  "expected_numbers": [
+   5050
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Читаем число \\( N \\) с клавиатуры.\n2. Вычисляем сумму чисел от 1 до \\( N \\).\n3. Выводим результат.\n\n### Реализация:\n\n```visualprolog\n% Определение класса main\nimplement main\n\n% Раздел class predicates для своих предикатов\nclass predicates\n    run : ().\n\n% Предикат run(), который будет вызываться при запуске программы\npredicates\n    readNumber : () -> integer.\n    calculateSum : (integer) -> integer.\n    printResult : (integer).\n\n% Основной метод программы\nmethods\n    run\n    {\n        | Запуск программы\n    }\n    :-\n        write(\"Введите число N: \"),\n        readNumber(N),\n        Sum = calculateSum(N),\n        printResult(Sum).\n\n% Метод для чтения числа с клавиатуры\nmethods\n    readNumber : () -> integer\n    {\n        | Чтение числа с клавиатуры и возврат его\n    }\n    :-\n        readLine(Line),\n        Line =.. [_, Number],\n        Number.\n\n% Метод для вычисления суммы чисел от 1 до N\nmethods\n    calculateSum : (integer) -> integer\n    {\n        | Вычисление суммы чисел от 1 до N\n    }\n    :-\n        calculateSum(N, 0, Result),\n        Result.\n\nmethods\n    calculateSum : (integer, integer, integer) -> integer\n    {\n        | Рекурсивное вычисление суммы чисел от 1 до N\n    }\n    :-\n        if N == 0 then\n            Result = Acc\n        else\n            calculateSum(N - 1, Acc + N, Result)\n        endIf.\n\n% Метод для вывода результата\nmethods\n    printResult : (integer)\n    {\n        | Вывод результата\n    }\n    :-\n        write(\"Сумма чисел от 1 до N: \"),\n        write(Result),\n        write(\"\\n\").\n```\n\n### Пояснения:\n1. **readNumber**: Этот метод читает строку с клавиатуры и преобразует её в целое число.\n2. **calculateSum**: Этот метод вычисляет сумму чисел от 1 до \\( N \\) с помощью рекурсии.\n3. **printResult**: Этот метод выводит результат на экран.\n\n### Запуск программы:\nДля запуска программы нужно создать файл `main.pro` и скопировать туда приведенный код. Затем можно запустить программу в Visual Prolog IDE или компиляторе Visual Prolog.\n\nЭта программа будет корректно работать и выводить сумму чисел от 1 до \\( N \\), если введено положительное число.",
+  "input_tokens": 158,
+  "output_tokens": 647,
+  "seconds": 34.33368168600009,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "benchmark",
+  "id": "b25_read_string_length",
+  "category": "ввод",
+  "instruction": "Напиши на Visual Prolog консольную программу, которая читает строку с клавиатуры и выводит количество символов в ней. Программа должна вывести только ответ.",
+  "stdin": "Visual Prolog\n",
+  "expected_numbers": [
+   13
+  ],
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Используем предикат `console::readLine()` для чтения строки с клавиатуры.\n2. Используем предикат `string::length/1` для определения длины строки.\n3. Выводим результат с помощью предиката `console::writeLine/1`.\n\n### Код программы:\n\n```visualprolog\nimplement main\n\n% Определение класса-предиката\nclass predicates\n    run : ().\n\n% Определение предиката run()\npredicates\n    run : ().\n\n% Определение основного цикла программы\ngoal\n    console::runUtf8(main::run).\n\n% Реализация предиката run()\nclauses\n    run() :-\n        % Чтение строки с клавиатуры\n        console::readLine(InputString),\n        % Получение длины строки\n        Length is string::length(InputString),\n        % Вывод результата\n        console::writeLine(Length).\n```\n\n### Объяснение кода:\n1. **class predicates**: Здесь мы объявляем предикат `run`, который будет точкой входа в нашу программу.\n2. **predicates**: Здесь определяется предикат `run`, который будет выполняться при запуске программы.\n3. **goal**: Это ключевое слово, которое указывает на то, что предикат `console::runUtf8(main::run)` будет вызываться при запуске программы.\n4. **clauses**: Здесь реализуется предикат `run`. Он читает строку с клавиатуры, вычисляет её длину и выводит результат.\n\nЭта программа будет запрашивать у пользователя ввод строки и выводить количество символов в этой строке.",
+  "input_tokens": 156,
+  "output_tokens": 423,
+  "seconds": 22.447035111000105,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00008",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog функцию для N-го числа Фибоначчи, которая работает быстро.",
+  "stdin": "",
+  "expected_output": "0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610\nfib(40) = 102334155",
+  "answer": "Для быстрого вычисления N-го числа Фибоначчи можно использовать метод с использованием матриц и возведения в степень. Этот метод значительно ускоряет процесс по сравнению с простым рекурсивным или итеративным подходом.\n\nВот как можно реализовать эту функцию на Visual Prolog:\n\n1. Определим матрицу 2x2, которая используется для вычисления чисел Фибоначчи.\n2. Реализуем функцию для возведения матрицы в степень.\n3. Используем эту функцию для вычисления N-го числа Фибоначчи.\n\nВот полный код программы:\n\n```visualprolog\nimplement main\n\n% Определение матрицы 2x2\nclass matrix {\n    predicates\n        new : integer * integer * integer * integer -> matrix;\n        multiply : matrix * matrix -> matrix;\n        power : integer -> matrix;\n    end_predicates\n\n    clauses\n        new(A, B, C, D) = matrix(A, B, C, D).\n\n        multiply(M1, M2) = \n            new(\n                M1:A * M2:A + M1:B * M2:C,\n                M1:A * M2:B + M1:B * M2:D,\n                M1:C * M2:A + M1:D * M2:C,\n                M1:C * M2:B + M1:D * M2:D\n            ).\n\n        power(0) = new(1, 0, 0, 1).\n        power(N) = \n            if N mod 2 = 0 then\n                M = power(N div 2);\n                M:multiply(M)\n            else\n                M = power((N - 1) div 2);\n                M:multiply(M):multiply(new(1, 1, 1, 0))\n            end_if.\n}\n\n% Функция для вычисления N-го числа Фибоначчи\npredicates\n    fibonacci : integer -> integer.\nend_predicates\n\nclauses\n    fibonacci(N) :-\n        M = matrix:new(1, 1, 1, 0),\n        ResultMatrix = M:power(N),\n        ResultMatrix:A.\n\n% Основной класс программы\nclass main {\n    predicates\n        run : -> integer.\n    end_predicates\n\n    clauses\n        run() :-\n            N = 10, % Пример: вычисление 10-го числа Фибоначчи\n            Result = fibonacci(N),\n            io::write(\"Fibonacci(\", N, \") = \", Result, \"\\n\"),\n            Result.\n}\n\ngoal console::runUtf8(main::run).\n```\n\n### Объяснение кода:\n\n1. **Класс `matrix`**:\n   - Метод `new` создает новую матрицу 2x2.\n   - Метод `multiply` умножает две матрицы.\n   - Метод `power` возводит матрицу в степень с использованием рекурсии и оптимизации (разбиение на две части).\n\n2. **Функция `fibonacci`**:\n   - Использует матрицу для быстрого вычисления N-го числа Фибоначчи.\n\n3. **Основной класс `main`**:\n   - Метод `run` вычисляет и выводит N-ое число Фибоначчи.\n\nЭтот метод позволяет вычислять числа Фибоначчи очень быстро даже для больших значений N.",
+  "input_tokens": 135,
+  "output_tokens": 777,
+  "seconds": 41.051762382000106,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00016",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog программу, которая считает сумму квадратов от 1 до N циклом и по формуле и сравнивает результаты.",
+  "stdin": "",
+  "expected_output": "N = 1: циклом 1, по формуле 1\nN = 10: циклом 385, по формуле 385\nN = 100: циклом 338350, по формуле 338350",
+  "answer": "Конечно! Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Написать цикл, который будет суммировать квадраты чисел от 1 до N.\n2. Использовать формулу для суммы квадратов: \\( \\text{sum} = \\frac{N(N + 1)(2N + 1)}{6} \\).\n3. Сравнить результаты, полученные циклом и формулой.\n\n### Программа:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : () -> bool.\n    sumOfSquaresByLoop : (integer) -> integer.\n    sumOfSquaresByFormula : (integer) -> integer.\n    compareResults : (integer) -> bool.\nend class predicates\n\n% Определение метода run\nmethods\n    run() :-\n        write(\"Введите число N: \"),\n        readInteger(N),\n        ResultByLoop = sumOfSquaresByLoop(N),\n        ResultByFormula = sumOfSquaresByFormula(N),\n        write(\"Сумма квадратов от 1 до \", N, \" по циклу: \", ResultByLoop, \"\\n\"),\n        write(\"Сумма квадратов от 1 до \", N, \" по формуле: \", ResultByFormula, \"\\n\"),\n        compareResults(N).\n\n% Метод для вычисления суммы квадратов циклом\nsumOfSquaresByLoop(N) ->\n    Sum = 0,\n    for I from 1 to N do\n        Sum = Sum + I * I\n    endfor,\n    Sum.\n\n% Метод для вычисления суммы квадратов по формуле\nsumOfSquaresByFormula(N) :-\n    Sum = (N * (N + 1) * (2 * N + 1)) div 6,\n    Sum.\n\n% Метод для сравнения результатов\ncompareResults(N) :-\n    ResultByLoop = sumOfSquaresByLoop(N),\n    ResultByFormula = sumOfSquaresByFormula(N),\n    if ResultByLoop =:= ResultByFormula then\n        write(\"Результаты совпадают!\\n\")\n    else\n        write(\"Результаты не совпадают!\\n\")\n    endif.\nend methods\n\n% Определение точки входа программы\ngoal console::runUtf8(main::run).\n```\n\n### Объяснение кода:\n1. **Метод `run()`**: Запрашивает у пользователя число N, вычисляет сумму квадратов двумя способами (циклом и формулой), выводит результаты и сравнивает их.\n2. **Метод `sumOfSquaresByLoop(N)`**: Вычисляет сумму квадратов чисел от 1 до N с помощью цикла.\n3. **Метод `sumOfSquaresByFormula(N)`**: Вычисляет сумму квадратов чисел от 1 до N по известной математической формуле.\n4. **Метод `compareResults(N)`**: Сравнивает результаты, полученные циклом и формулой, и выводит соответствующее сообщение.\n\nЭта программа будет работать в консоли и корректно сравнивать результаты вычисления суммы квадратов чисел от 1 до N двумя различными способами.",
+  "input_tokens": 149,
+  "output_tokens": 757,
+  "seconds": 39.93557220400021,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00024",
+  "category": "списки и сортировка",
+  "instruction": "Напиши на Visual Prolog удаление повторяющихся элементов списка с сохранением порядка.",
+  "stdin": "",
+  "expected_output": "[3,1,2,5]",
+  "answer": "Для удаления повторяющихся элементов из списка с сохранением порядка в Visual Prolog можно использовать следующий подход:\n\n1. Создать новый список для хранения уникальных элементов.\n2. Пройтись по исходному списку и добавлять элементы в новый список только если они еще не содержатся в нем.\n\nВот пример программы на Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение класса для работы с списками\nclass predicates\n    removeDuplicates : list(T) -> list(T).\n    isUnique : list(T), T -> bool.\n\n% Основной предикат программы\npredicates\n    run : ().\n\n% Предикат для удаления повторяющихся элементов из списка\npredicates\n    removeDuplicates : list(T) -> list(T).\n\n% Предикат для проверки, является ли элемент уникальным в списке\npredicates\n    isUnique : list(T), T -> bool.\n\n% Основной предикат программы\npredicates\n    run : ().\n\nclauses\n    run() :-\n        InputList = [1, 2, 3, 2, 4, 3, 5],\n        OutputList = removeDuplicates(InputList),\n        write(OutputList).\n\nclauses\n    removeDuplicates([]) = [].\n    removeDuplicates([H|T]) = [H | removeDuplicates(T)] :-\n        isUnique([H|T], H).\n\nclauses\n    isUnique([], _).\n    isUnique([H|T], X) :-\n        H \\= X,\n        isUnique(T, X).\n```\n\n### Объяснение кода:\n\n1. **removeDuplicates/1**: Этот предикат рекурсивно удаляет повторяющиеся элементы из списка. Он проверяет, является ли текущий элемент уникальным с помощью предиката `isUnique/2`.\n\n2. **isUnique/2**: Этот предикат проверяет, является ли элемент уникальным в списке. Он рекурсивно проходит по списку и сравнивает каждый элемент с текущим элементом.\n\n3. **run/0**: Это основной предикат программы, который создает входной список, вызывает `removeDuplicates/1` для его обработки и выводит результат.\n\nЭта программа сохранит порядок элементов в списке при удалении повторяющихся элементов.",
+  "input_tokens": 131,
+  "output_tokens": 516,
+  "seconds": 27.203196240999887,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00032",
+  "category": "списки и сортировка",
+  "instruction": "Напиши на Visual Prolog сортировку пузырьком.",
+  "stdin": "",
+  "expected_output": "[0,1,2,4,5,8]",
+  "answer": "Конечно! Вот пример программы на Visual Prolog, которая реализует сортировку пузырьком:\n\n### Идея решения:\nСортировка пузырьком - это простой алгоритм сортировки, который многократно проходит по списку, сравнивает соседние элементы и меняет их местами, если они находятся в неправильном порядке. Процесс повторяется до тех пор, пока список не будет отсортирован.\n\n### Программа:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : () -> bool.\n    sortBubble : list(integer) -> list(integer).\n    printList : list(integer) -> io::outputStream.\n\n% Определение предиката run()\npredicates run\ngoal console::runUtf8(main::run).\n\n% Определение предиката sortBubble()\npredicates sortBubble\nlist(integer) -> list(integer).\n\n% Определение предиката printList()\npredicates printList\nlist(integer) -> io::outputStream.\n\n% Реализация предиката run()\nclauses\n    run() :-\n        % Пример списка для сортировки\n        List = [5, 3, 8, 4, 2],\n        % Вызов функции сортировки\n        SortedList = sortBubble(List),\n        % Вывод отсортированного списка\n        printList(SortedList),\n        true.\n\n% Реализация предиката sortBubble()\nclauses\n    sortBubble([]) = [].\n    sortBubble([H]) = [H].\n    sortBubble(List) :-\n        sortBubblePass(List, [], SortedList),\n        sortBubble(SortedList).\n\n% Реализация предиката sortBubblePass()\nclauses\n    sortBubblePass([], _, []) :- !.\n    sortBubblePass([H], Acc, [H] ++ Acc) :- !.\n    sortBubblePass([H1, H2 | T], Acc, Result) :-\n        (   H1 =< H2\n        ->  sortBubblePass([H2 | T], [H1 | Acc], Result)\n        ;   sortBubblePass([H1 | T], [H2 | Acc], Result)\n        ).\n\n% Реализация предиката printList()\nclauses\n    printList([]) :-\n        io::writeLine(\"[]\"),\n        !.\n    printList([H]) :-\n        io::write(H),\n        io::writeLine(\"\"),\n        !.\n    printList([H | T]) :-\n        io::write(H),\n        io::write(\", \"),\n        printList(T).\n```\n\n### Объяснение кода:\n1. **Предикат `run()`**: Это основной предикат, который вызывается при запуске программы. Он содержит пример списка для сортировки, вызывает функцию `sortBubble` для сортировки и выводит отсортированный список с помощью функции `printList`.\n\n2. **Предикат `sortBubble()`**: Это рекурсивная функция, которая сортирует список. Она использует вспомогательную функцию `sortBubblePass()` для одного прохода по списку и повторяет этот процесс до тех пор, пока список не будет отсортирован.\n\n3. **Предикат `sortBubblePass()`**: Эта функция выполняет один проход по списку, сравнивает соседние элементы и меняет их местами, если они находятся в неправильном порядке.\n\n4. **Предикат `printList()`**: Эта функция выводит список на консоль в формате `[1, 2, 3, ...]`.\n\nЭтот код можно скомпилировать и запустить в Visual Prolog, чтобы увидеть результат сортировки пузырьком.",
+  "input_tokens": 127,
+  "output_tokens": 840,
+  "seconds": 43.98332778500003,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00040",
+  "category": "динамическое программирование",
+  "instruction": "Напиши на Visual Prolog алгоритм Кадане: наибольшая сумма непрерывного подотрезка списка.",
+  "stdin": "",
+  "expected_output": "Максимальная сумма: 6",
+  "answer": "Алгоритм Кадана используется для нахождения максимальной суммы непрерывного подотрезка в массиве целых чисел. Основная идея заключается в том, чтобы проходить по массиву и в каждом шаге сохранять текущую сумму подотрезка и максимальную сумму, найденную до текущего момента.\n\nВ Visual Prolog можно реализовать этот алгоритм следующим образом:\n\n1. Инициализировать переменные для хранения максимальной суммы и текущей суммы.\n2. Пройти по каждому элементу массива.\n3. Обновить текущую сумму, добавляя текущий элемент.\n4. Если текущая сумма становится отрицательной, обнуляем её.\n5. Обновить максимальную сумму, если текущая сумма больше.\n\nВот полная реализация алгоритма Кадана в Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Предикат для нахождения максимальной суммы непрерывного подотрезка\nclass predicates\n    maxSubarraySum : (list(integer), integer) -> integer.\n\n% Предикат для запуска программы\npredicates\n    run : ().\n\n% Глобальная цель для запуска консольного приложения\ngoal console::runUtf8(main::run).\n\n% Реализация предиката run\npredicates\n    run : ().\n\nclauses\n    run() :-\n        % Пример использования функции maxSubarraySum\n        List = [1, -3, 2, 1, -1],\n        MaxSum = maxSubarraySum(List, 0),\n        io::writef(\"Максимальная сумма непрерывного подотрезка: %d\\n\", [MaxSum]).\n\n% Реализация предиката maxSubarraySum\npredicates\n    maxSubarraySum : (list(integer), integer) -> integer.\n\nclauses\n    maxSubarraySum([], _CurrentSum, MaxSum) :-\n        MaxSum.\n    maxSubarraySum([H|T], CurrentSum, MaxSum) :-\n        NewCurrentSum = max(0, CurrentSum + H),\n        NewMaxSum = max(MaxSum, NewCurrentSum),\n        maxSubarraySum(T, NewCurrentSum, NewMaxSum).\n\n% Вспомогательный предикат для нахождения максимального из двух чисел\npredicates\n    max : (integer, integer) -> integer.\n\nclauses\n    max(A, B) :-\n        A >= B, !,\n        A.\n    max(_, B) :-\n        B.\n```\n\n### Объяснение кода:\n1. **maxSubarraySum**: Это рекурсивный предикат, который принимает список целых чисел и текущую сумму подотрезка. Он возвращает максимальную сумму непрерывного подотрезка.\n2. **run**: Это основной предикат, который запускает программу и выводит результат.\n3. **max**: Это вспомогательный предикат, который возвращает максимальное из двух чисел.\n\nЭтот код можно запустить в Visual Prolog, и он выведет максимальную сумму непрерывного подотрезка для заданного списка.",
+  "input_tokens": 143,
+  "output_tokens": 721,
+  "seconds": 37.78276121199997,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00048",
+  "category": "строки",
+  "instruction": "Напиши на Visual Prolog проверку, являются ли два слова анаграммами.",
+  "stdin": "",
+  "expected_output": "листок / столик - анаграммы\nАпельсин / спаниель - анаграммы\nкот / ток - анаграммы\nкод / кот - не анаграммы",
+  "answer": "Для проверки, являются ли два слова анаграммами, можно использовать следующий алгоритм:\n\n1. Преобразовать оба слова в нижний регистр.\n2. Удалить все пробелы из слов.\n3. Отсортировать символы в каждом слове.\n4. Сравнить отсортированные строки.\n\nЕсли отсортированные строки совпадают, то слова являются анаграммами.\n\nВот реализация этой логики в Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение предиката для проверки анаграмм\npredicates\n    areAnagrams : (string, string) -> bool.\n    sortString : (string) -> string.\nend predicates\n\n% Основной предикат программы\npredicates\n    run : () -> bool.\nend predicates\n\n% Предикат для проверки анаграмм\nclauses\n    areAnagrams(S1, S2) :-\n        LowerS1 = toLower(S1),\n        LowerS2 = toLower(S2),\n        NoSpacesS1 = removeSpaces(LowerS1),\n        NoSpacesS2 = removeSpaces(LowerS2),\n        SortedS1 = sortString(NoSpacesS1),\n        SortedS2 = sortString(NoSpacesS2),\n        SortedS1 = SortedS2.\nend clauses\n\n% Предикат для удаления пробелов из строки\nclauses\n    removeSpaces(\"\") = \"\".\n    removeSpaces(S) :-\n        charAt(S, 1, C),\n        (   C =:= \" \"\n        ->  removeSpaces(substring(S, 2))\n        ;   NewS = concat(C, substring(S, 2)),\n            removeSpaces(NewS)\n        ).\nend clauses\n\n% Предикат для сортировки символов в строке\nclauses\n    sortString(\"\") = \"\".\n    sortString(S) :-\n        charAt(S, 1, C),\n        findMinChar(S, C, MinC),\n        removeChar(S, MinC, Remaining),\n        sortString(Remaining),\n        concat(MinC, _, Sorted),\n        concat(Sorted, C, Result).\nend clauses\n\n% Предикат для нахождения минимального символа в строке\nclauses\n    findMinChar(\"\", _, \"\") :- !.\n    findMinChar(S, C, MinC) :-\n        charAt(S, 1, C1),\n        (   C1 < C\n        ->  MinC = C1,\n            findMinChar(substring(S, 2), C, MinC)\n        ;   MinC = C,\n            findMinChar(substring(S, 2), C, MinC)\n        ).\nend clauses\n\n% Предикат для удаления символа из строки\nclauses\n    removeChar(\"\", _, \"\") :- !.\n    removeChar(S, C, NewS) :-\n        charAt(S, 1, C1),\n        (   C1 =:= C\n        ->  removeChar(substring(S, 2), C, NewS)\n        ;   NewS = concat(C1, _, NewS1),\n           removeChar(substring(S, 2), C, NewS1)\n        ).\nend clauses\n\n% Предикат для преобразования строки в нижний регистр\nclauses\n    toLower(\"\") = \"\".\n    toLower(S) :-\n        charAt(S, 1, C),\n        (   C >= \"A\", C =< \"Z\"\n        ->  NewC = charAdd(C, 32),\n            toLower(substring(S, 2), NewC, NewS)\n        ;   toLower(substring(S, 2), C, NewS)\n        ).\nend clauses\n\n% Предикат для конкатенации строк\nclauses\n    concat(\"\", S, S) :- !.\n    concat(S1, S2, S) :-\n        charAt(S1, 1, C),\n        concat(substring(S1, 2), S2, NewS),\n        concat(C, NewS, S).\nend clauses\n\n% Предикат для получения символа по индексу\nclauses\n    charAt(\"\", _, _) :- fail.\n    charAt(S, 1, C) :-\n        charAt(S, 1, C, 0).\n    charAt(S, N, C, I) :-\n        I + 1 =:= N,\n        charAt(S, N, C, I, S).\nend clauses\n\n% Предикат для добавления числа к символу\nclauses\n    charAdd(C, N) :-\n        charCode(C, Code),\n        NewCode = Code + N,\n        charCode(NewC, NewCode),\n        NewC.\nend clauses\n\n% Предикат для",
+  "input_tokens": 130,
+  "output_tokens": 1024,
+  "seconds": 53.7256657800001,
+  "limit_reached": true
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00056",
+  "category": "графы",
+  "instruction": "Напиши на Visual Prolog алгоритм Дейкстры для поиска кратчайшего расстояния во взвешенном графе.",
+  "stdin": "",
+  "expected_output": "Москва -> Орёл: 370 км\nМосква -> Курск: 530 км\nМосква -> Тамбов: 490 км\nМосква -> Москва: 0 км",
+  "answer": "Давайте разберем алгоритм Дейкстры и реализуем его на Visual Prolog.\n\n### Идея алгоритма Дейкстры:\n1. **Инициализация**: Устанавливаем расстояние до начальной вершины в 0, а до всех остальных — в бесконечность. Создаем множество необработанных вершин.\n2. **Основной цикл**:\n   - Выбираем вершину с наименьшим расстоянием из множества необработанных вершин.\n   - Для каждой смежной вершины обновляем расстояние, если путь через текущую вершину короче.\n   - Удаляем выбранную вершину из множества необработанных.\n3. **Завершение**: Когда все вершины обработаны, алгоритм завершается.\n\n### Реализация на Visual Prolog:\n\n```visualprolog\n% Определение класса для представления графа\nclass graph\n    % Предикаты для работы с графом\n    predicates\n        addEdge : (vertex, vertex, integer) -> graph.\n        getNeighbors : (vertex) -> list(vertex).\n        getDistance : (vertex, vertex) -> integer.\n        setDistance : (vertex, vertex, integer) -> graph.\n        getUnvisitedVertices : () -> list(vertex).\n\n    % Предикаты для алгоритма Дейкстры\n    predicates\n        dijkstra : (vertex, vertex) -> integer.\n\n% Предикаты для работы с вершинами\nclass vertex\n    predicates\n        isEqual : (vertex) -> bool.\n        isLess : (vertex) -> bool.\n        isGreater : (vertex) -> bool.\n\n% Реализация класса graph\nimplement graph\n\n% Добавление ребра в граф\npredicates\n    addEdge : (vertex, vertex, integer) -> graph.\nclauses\n    addEdge(V1, V2, Weight, Graph) :-\n        NewGraph = Graph::addEdge(V1, V2, Weight),\n        NewGraph = Graph::addEdge(V2, V1, Weight),\n        NewGraph.\n\n% Получение смежных вершин\npredicates\n    getNeighbors : (vertex) -> list(vertex).\nclauses\n    getNeighbors(V) :-\n        % Здесь нужно реализовать логику получения смежных вершин\n        % Например, можно использовать словарь для хранения графа\n        % и возвращать список смежных вершин для заданной вершины\n        fail.\n\n% Получение расстояния между двумя вершинами\npredicates\n    getDistance : (vertex, vertex) -> integer.\nclauses\n    getDistance(V1, V2) :-\n        % Здесь нужно реализовать логику получения расстояния\n        % Например, можно использовать словарь для хранения расстояний\n        fail.\n\n% Установка расстояния между двумя вершинами\npredicates\n    setDistance : (vertex, vertex, integer) -> graph.\nclauses\n    setDistance(V1, V2, Weight, Graph) :-\n        % Здесь нужно реализовать логику установки расстояния\n        % Например, можно использовать словарь для хранения расстояний\n        fail.\n\n% Получение списка непосещенных вершин\npredicates\n    getUnvisitedVertices : () -> list(vertex).\nclauses\n    getUnvisitedVertices() :-\n        % Здесь нужно реализовать логику получения списка непосещенных вершин\n        % Например, можно использовать множество для отслеживания посещенных вершин\n        fail.\n\n% Алгоритм Дейкстры\npredicates\n    dijkstra : (vertex, vertex) -> integer.\nclauses\n    dijkstra(Start, End) :-\n        % Инициализация расстояний и множества необработанных вершин\n        Distances = dict::new(),\n        Unvisited = set::new(),\n        % Устанавливаем расстояние до начальной вершины в 0\n        Distances = Distances::put(Start, 0),\n        % Добавляем все вершины в множество необработанных\n        Unvisited = Unvisited::addAll(graph::getVertices()),\n        % Основной цикл алгоритма\n        dijkstraHelper(Start, End, Distances, Unvisited).\n\n% Вспомогательный предикат для алгоритма Дейкстры\npredicates\n    dijkstraHelper : (vertex, vertex, dict, set) -> integer.\ncl",
+  "input_tokens": 148,
+  "output_tokens": 1024,
+  "seconds": 53.83621157199991,
+  "limit_reached": true
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00064",
+  "category": "рекурсия",
+  "instruction": "Напиши на Visual Prolog решение головоломки «Ханойская башня».",
+  "stdin": "",
+  "expected_output": "1. Диск 1: A -> C\n2. Диск 2: A -> B\n3. Диск 1: C -> B\n4. Диск 3: A -> C\n5. Диск 1: B -> A\n6. Диск 2: B -> C\n7. Диск 1: A -> C\nВсего ходов: 7",
+  "answer": "Ханойская башня - это классическая рекурсивная задача. В этой задаче нужно перенести все диски с одной виллы на другую, используя третью виллу в качестве промежуточного хранилища. Каждый диск больше предыдущего и не может быть помещен на меньший.\n\nВот как можно решить эту задачу на Visual Prolog:\n\n1. Определим предикат `hanoi/3`, который будет рекурсивно решать задачу.\n2. Определим предикат `move/3`, который будет перемещать один диск с одной виллы на другую.\n3. Определим предикат `printMove/3`, который будет выводить ходы на консоль.\n\nВот полный код программы:\n\n```visualprolog\n% Определение модуля\nimplement main\n\n% Определение предиката для запуска программы\ngoal console::runUtf8(main::run).\n\n% Основной предикат программы\npredicates\n    run : ().\n\n% Предикат для решения Ханойской башни\npredicates\n    hanoi : (integer, integer, integer).\n\n% Предикат для перемещения одного диска\npredicates\n    move : (integer, integer, integer).\n\n% Предикат для вывода хода на консоль\npredicates\n    printMove : (integer, integer, integer).\n\n% Реализация предиката run\nclauses\n    run() :-\n        % Начальное количество дисков\n        N = 3,\n        % Вывод начального состояния\n        write(\"Начальное состояние: \"),\n        write(N), write(\" дисков\\n\"),\n        % Решение задачи\n        hanoi(1, 3, 2),\n        % Вывод конечного состояния\n        write(\"Конечное состояние: \"),\n        write(N), write(\" дисков\\n\").\n\n% Реализация предиката hanoi\nclauses\n    hanoi(0, _, _) :-\n        true.\n    hanoi(N, From, To) :-\n        M is N - 1,\n        hanoi(M, From, 6 - From - To),\n        move(From, To),\n        hanoi(M, 6 - From - To, To).\n\n% Реализация предиката move\nclauses\n    move(From, To) :-\n        write(\"Перемещение диска с виллы \"), write(From), write(\" на виллу \"), write(To), write(\"\\n\").\n\n% Конец реализации\nend implement main\n```\n\nЭта программа решает задачу Ханойской башни с 3 дисками. Вы можете изменить значение переменной `N` в предикате `run()` для решения задачи с другим количеством дисков. Программа выводит на консоль каждую операцию перемещения диска.",
+  "input_tokens": 131,
+  "output_tokens": 661,
+  "seconds": 34.72326211199993,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00072",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog поиск «счастливых» чисел до 50: если многократно заменять число на сумму квадратов его цифр, получится 1.",
+  "stdin": "",
+  "expected_output": "Счастливые числа до 50: [1,7,10,13,19,23,28,31,32,44,49]",
+  "answer": "Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. Напишем предикат `isHappyNumber/1`, который проверяет, является ли число счастливым.\n2. В предикате `isHappyNumber/1` будем заменять число на сумму квадратов его цифр и проверять, не достигнуло ли оно значения 1.\n3. Если число достигает 1, то оно счастливое.\n4. В предикате `run/0` будем перебирать все числа от 1 до 50 и выводить те, которые являются счастливыми.\n\n### Программа:\n\n```visualprolog\nimplement main\n\n% Предикат для проверки, является ли число счастливым\npredicates\n    isHappyNumber : (integer) -> boolean.\n    sumOfSquaresOfDigits : (integer) -> integer.\nend predicates\n\n% Предикат для вычисления суммы квадратов цифр числа\nclauses\n    sumOfSquaresOfDigits(N) :-\n        N =:= 0 -> 0;\n        N > 0 ->\n            Digit = N mod 10,\n            Rest = N div 10,\n            Sum = Digit * Digit + sumOfSquaresOfDigits(Rest).\n\n% Предикат для проверки, является ли число счастливым\nclauses\n    isHappyNumber(N) :-\n        isHappyNumberHelper(N, [N]).\n\nclauses\n    isHappyNumberHelper(N, Seen) :-\n        NewSum = sumOfSquaresOfDigits(N),\n        (   NewSum =:= 1 ->\n                true\n        ;   member(NewSum, Seen) ->\n                false\n        ;   isHappyNumberHelper(NewSum, [NewSum | Seen])\n        ).\n\n% Предикат для запуска программы\nclauses\n    run() :-\n        for I from 1 to 50 do\n            (   isHappyNumber(I) ->\n                    write(I), write(\" \")\n            ),\n            fail.\n\ngoal console::runUtf8(main::run).\n```\n\n### Объяснение кода:\n1. **sumOfSquaresOfDigits/1**: Этот предикат вычисляет сумму квадратов цифр числа.\n2. **isHappyNumber/1**: Этот предикат проверяет, является ли число счастливым, используя вспомогательный предикат `isHappyNumberHelper/2`.\n3. **isHappyNumberHelper/2**: Этот предикат рекурсивно заменяет число на сумму квадратов его цифр и проверяет, не достигнуло ли оно значения 1 или цикла.\n4. **run/0**: Этот предикат перебирает все числа от 1 до 50 и выводит те, которые являются счастливыми.\n\nЭта программа будет выводить все счастливые числа от 1 до 50.",
+  "input_tokens": 155,
+  "output_tokens": 657,
+  "seconds": 34.41325274699989,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00080",
+  "category": "списки",
+  "instruction": "Напиши на Visual Prolog поиск максимума в каждом окне из K подряд идущих элементов списка.",
+  "stdin": "",
+  "expected_output": "[3,3,5,5,6,7]",
+  "answer": "Давайте разберем задачу и напишем программу на Visual Prolog.\n\n### Идея решения:\n1. **Входные данные**: список целых чисел и число `K`, обозначающее размер окна.\n2. **Выходные данные**: список максимальных значений для каждого окна размера `K`.\n3. **Алгоритм**:\n   - Проходим по списку с использованием индексов.\n   - Для каждого индекса вычисляем максимальное значение в текущем окне размера `K`.\n   - Добавляем это максимальное значение в результирующий список.\n\n### Программа на Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение класса predicates\nclass predicates\n    run : () is public.\n    findMaxInWindows : (list(integer), integer) -> list(integer) is public.\n\n% Определение предиката run()\npredicates\n    run : () is public.\n\nclauses\n    run() :-\n        % Пример входных данных\n        InputList = [1, 3, 2, 6, 4, 5, 3, 7],\n        WindowSize = 3,\n        \n        % Вызов функции для поиска максимальных значений в окнах\n        Result = findMaxInWindows(InputList, WindowSize),\n        \n        % Вывод результата\n        write(Result).\n\n% Определение предиката findMaxInWindows\npredicates\n    findMaxInWindows : (list(integer), integer) -> list(integer) is public.\n\nclauses\n    findMaxInWindows(List, K) :-\n        % Инициализация пустого результата\n        Result = [],\n        \n        % Проход по списку с использованием индексов\n        findMaxInWindowsHelper(List, K, Result).\n\n% Помощник для findMaxInWindows\npredicates\n    findMaxInWindowsHelper : (list(integer), integer, list(integer)) -> list(integer) is private.\n\nclauses\n    findMaxInWindowsHelper([], _, Result) :-\n        Result.\n    \n    findMaxInWindowsHelper([_ | _] = List, K, Result) :-\n        % Получаем первые K элементов\n        Prefix = List[1..K],\n        \n        % Находим максимальное значение в префиксе\n        MaxValue = max(Prefix),\n        \n        % Добавляем максимальное значение в результат\n        NewResult = [MaxValue | Result],\n        \n        % Рекурсивно вызываем для оставшейся части списка\n        findMaxInWindowsHelper(List[K+1..], K, NewResult).\n\n% Предикат для нахождения максимального значения в списке\npredicates\n    max : (list(integer)) -> integer is private.\n\nclauses\n    max([X]) :-\n        X.\n    \n    max([H | T]) :-\n        max(T, H).\n\n% Помощник для max\npredicates\n    max : (list(integer), integer) -> integer is private.\n\nclauses\n    max([H | T], Max) :-\n        H >= Max,\n        max(T, Max).\n    \n    max([H | T], Max) :-\n        H < Max,\n        max(T, H).\n\n% Определение цели для запуска программы\ngoal console::runUtf8(main::run).\n```\n\n### Объяснение кода:\n1. **findMaxInWindows**: Основной предикат, который принимает список и размер окна `K` и возвращает список максимальных значений для каждого окна.\n2. **findMaxInWindowsHelper**: Рекурсивный помощник для `findMaxInWindows`, который обрабатывает каждый элемент списка и вычисляет максимальное значение в текущем окне.\n3. **max**: Предикат для нахождения максимального значения в списке. Использует два варианта: один для случая, когда список состоит из одного элемента, и другой для рекурсивного поиска максимального значения.\n\nЭтот код должен корректно работать для поиска максимальных значений в окнах размера `K` для заданного списка.",
+  "input_tokens": 137,
+  "output_tokens": 910,
+  "seconds": 47.62151457799996,
+  "limit_reached": false
+ },
+ {
+  "model": "base",
+  "model_id": "unsloth/Qwen2.5-Coder-7B-Instruct-bnb-4bit",
+  "kind": "held_out_algorithm",
+  "id": "algorithms-00088",
+  "category": "числа",
+  "instruction": "Напиши на Visual Prolog определение дня недели по дате формулой Зеллера.",
+  "stdin": "",
+  "expected_output": "28.10.2026 - среда\n1.1.2000 - суббота\n12.4.1961 - среда\n29.2.2024 - четверг",
+  "answer": "Для определения дня недели по дате с использованием формулы Зеллера можно использовать следующий алгоритм:\n\n1. Преобразовать дату в формат, который удобен для применения формулы.\n2. Применить формулу Зеллера для вычисления дня недели.\n\nФормула Зеллера:\n```\nh = (q + 13(m+1)/5 + K + K/4 + 5J) mod 7\n```\nгде:\n- `q` - день месяца,\n- `m` - месяц (3 для марта, 4 для апреля и т.д., 14 для января и февраля),\n- `K` - год в последних двух цифрах,\n- `J` - столетие (год / 100).\n\nДля месяцев января и февраля считаем, что они относятся к предыдущему году.\n\nВот как можно реализовать это в Visual Prolog:\n\n```visualprolog\nimplement main\n\n% Определение класса для работы с датами\nclass date\n    % Предикат для определения дня недели по дате\n    predicate dayOfWeek(date(Day, Month, Year)) is det.\n\n    % Предикат для преобразования даты в формат, удобный для формулы Зеллера\n    predicate toZellerFormat(date(Day, Month, Year), int, int, int, int) is det.\n\n    % Предикат для вычисления дня недели по формуле Зеллера\n    predicate zellersAlgorithm(int, int, int, int) is det.\n\n    % Предикат для получения названия дня недели\n    predicate dayName(int) is det.\n\n% Реализация методов класса date\nmethods\n    % Метод для определения дня недели по дате\n    dayOfWeek(date(Day, Month, Year))\n    {\n        int q, m, K, J;\n        toZellerFormat(date(Day, Month, Year), q, m, K, J);\n        int h = zellersAlgorithm(q, m, K, J);\n        return dayName(h);\n    }\n\n    % Метод для преобразования даты в формат, удобный для формулы Зеллера\n    toZellerFormat(date(Day, Month, Year), int, int, int, int)\n    {\n        int q = Day;\n        int m = Month;\n        if (Month == 1 or Month == 2)\n        {\n            m = m + 12;\n            Year = Year - 1;\n        }\n        int K = Year mod 100;\n        int J = Year div 100;\n        return (q, m, K, J);\n    }\n\n    % Метод для вычисления дня недели по формуле Зеллера\n    zellersAlgorithm(int Q, int M, int K, int J)\n    {\n        int h = (Q + 13*(M+1)//5 + K + K//4 + 5*J) mod 7;\n        return h;\n    }\n\n    % Метод для получения названия дня недели\n    dayName(int H)\n    {\n        string days[7] = [\"Суббота\", \"Воскресенье\", \"Понедельник\", \"Вторник\", \"Среда\", \"Четверг\", \"Пятница\"];\n        return days[H];\n    }\nend class date\n\n% Определение предиката run для запуска программы\npredicate run() is det.\n\n% Реализация предиката run\nrun()\n{\n    date MyDate(15, 10, 2023); % Пример даты\n    string day = MyDate.dayOfWeek();\n    console::writeLine(\"День недели: \", day);\n}\n\n% Определение цели для запуска программы из консоли\ngoal console::runUtf8(main::run).\n```\n\nЭта программа определяет класс `date`, который содержит методы для вычисления дня недели по дате с использованием формулы Зеллера. Метод `dayOfWeek` принимает объект `date` и возвращает название дня недели. Метод `toZellerFormat` преобразует дату в формат, удобный для применения формулы, а метод `zellersAlgorithm` вычисляет значение `h` по формуле Зеллера. Метод `dayName` возвращает название дня недели по значению `h`.\n\nПрограмма также содержит метод `run`, который создает объект `date` с примерной датой и выводит день недели",
+  "input_tokens": 135,
+  "output_tokens": 1024,
+  "seconds": 54.10266646900004,
+  "limit_reached": true
+ }
+]

@@ -31,7 +31,9 @@ def package(target):
         archive.writestr("REVISION", revision)
     payload = base64.b64encode(buf.getvalue()).decode("ascii")
     notebook = json.loads((ROOT / "notebooks/train_public.ipynb").read_text("utf8"))
-    cell = notebook["cells"][2]
+    (cell,) = [
+        c for c in notebook["cells"] if "repository" in c["metadata"].get("tags", [])
+    ]
     setup = f"""import base64, io, tempfile, zipfile, sys
 from pathlib import Path
 repo = tempfile.mkdtemp(prefix="vp_colab_")

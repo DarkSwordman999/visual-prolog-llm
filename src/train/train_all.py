@@ -407,26 +407,6 @@ def train(network, corpus, directory, epochs=2, lr=2e-4, repeat=3):
 
 def export(directory, network, merged=False, gguf=False):
     model, tokenizer = network.model, network.tokenizer
-    log = json.loads((directory / "train_info.json").read_bytes())["log"]
-    try:
-        import matplotlib
-
-        matplotlib.use("Agg")
-        import matplotlib.pyplot as plt
-
-        tr = [(x["step"], x["loss"]) for x in log if "loss" in x]
-        ev = [(x["step"], x["eval_loss"]) for x in log if "eval_loss" in x]
-        plt.figure(figsize=(8, 4))
-        plt.plot(*zip(*tr), label="обучение")
-        if ev:
-            plt.plot(*zip(*ev), "o-", label="проверка")
-        plt.xlabel("шаг")
-        plt.ylabel("потери")
-        plt.legend()
-        plt.grid(alpha=0.3)
-        plt.savefig(directory / "loss.png", dpi=120, bbox_inches="tight")
-    except Exception as e:  # график не обязателен
-        print("График не построен:", e)
     if merged:
         model.save_pretrained_merged(
             str(directory / "merged_16bit"), tokenizer, save_method="merged_16bit"

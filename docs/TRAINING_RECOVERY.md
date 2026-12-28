@@ -24,3 +24,14 @@ Trainer сохраняет полные контрольные точки чер
 `python -m unittest discover -s tests -v` проверяет существующие функции и сценарии отсутствующего состояния optimizer/scheduler/RNG, расхождения конфигурации, повреждения контрольной точки, восстановления лучшей версии, сохранения старого журнала. Тестовые файлы не являются реальными весами или результатами модели. Проверка 5 шагов + возобновление на реальном QLoRA-стеке остаётся открытой до выдачи GPU.
 
 Механизм возобновления использует документированный интерфейс [Transformers Trainer](https://huggingface.co/docs/transformers/main_classes/trainer) и [Trainer recipes](https://huggingface.co/docs/transformers/trainer_recipes). Полное состояние проверяется файловым протоколом; одна наличие файла не доказывает его работоспособность. Это проверяется только свежим запуском следующего шага.
+
+## Альтернативная GPU-площадка: Kaggle
+
+Notebook: [train_kaggle.ipynb](../notebooks/train_kaggle.ipynb). Это перенос протокола восстановления, а не новый результат обучения. Выбирается T4 ×2; конфигурация использует только первый GPU, чтобы не менять размер батча и сравнимость предыдущего эксперимента. Kaggle выделяет GPU только при доступной квоте и подтверждённом аккаунте.
+
+1. Импортировать notebook в приватный Kaggle Notebook с Internet On. Выбрать Settings → Accelerator → GPU T4 ×2. Не включать публичный доступ к результатам.
+2. Запустить свежую версию с `RESUME=False`, `STOP_AFTER_STEPS=5` через Save Version → Save & Run All. Проверить завершившуюся версию, наличие `run_config.json` и `resume_checkpoints/checkpoint-5/verified.json` в её Output.
+3. Создать свежую приватную версию, подключить Output первой версии как Input. Указать точный путь к `v3_7b_all_kaggle_r1` в `RESUME_INPUT`, `RESUME=True`, `STOP_AFTER_STEPS=None`. Notebook копирует только этот каталог из /kaggle/input в /kaggle/working, проверяет Git SHA, версии пакетов, целостность checkpoint и продолжает со следующего шага. При несовпадении PyTorch/CUDA выбрать тот же образ.
+4. Проверить `resume_proof_*.json`, итоговые метрики, адаптер и контрольные суммы. Скачать артефакты после завершения. Временная файловая система сеанса не считается постоянной копией.
+
+Справка: [Kaggle Notebooks](https://www.kaggle.com/docs/notebooks), [ограничения GPU](https://www.kaggle.com/docs/efficient-gpu-usage). Фактический запуск на Kaggle ещё не подтверждён.

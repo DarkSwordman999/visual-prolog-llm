@@ -71,7 +71,7 @@ def step(text):
 # ---------- 1. Окружение ----------
 step("1/6 Проверка GPU и Google Диска")
 if not torch.cuda.is_available():
-    raise RuntimeError( "Нет GPU: «Среда выполнения» → «Сменить среду выполнения» → T4 GPU")
+    raise RuntimeError("Нет GPU: «Среда выполнения» → «Сменить среду выполнения» → T4 GPU")
 print("GPU:", torch.cuda.get_device_name(0))
 IN_COLAB = True
 try:
@@ -158,7 +158,7 @@ bench = json.load(open(REPO / "results" / "benchmark_v2.json", encoding="utf-8")
 
 def ask(question, max_new_tokens=1024):
     msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": question}]
-    ids = tokenizer.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt").to("cuda")
+    ids = tokenizer.apply_chat_template(msgs, add_generation_prompt=True, return_tensors="pt", return_dict=False).to("cuda")
     out = model.generate(input_ids=ids, max_new_tokens=max_new_tokens, do_sample=False, repetition_penalty=1.05)
     return tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens=True)
 
@@ -231,7 +231,7 @@ model.save_pretrained(save_dir / "lora")
 tokenizer.save_pretrained(save_dir / "lora")
 json.dump({"seed": SEED, "sha256": hashes, "validation_examples": len(valid),
            "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
-           if (REPO / ".git").exists() else None,
+           if (REPO / ".git").exists() else ((REPO / "REVISION").read_text().strip() if (REPO / "REVISION").exists() else None),
            "packages": {k: version(k) for k in ("torch", "unsloth", "trl", "datasets", "transformers", "peft")},
            "model": MODEL, "epochs": EPOCHS, "lr": LEARNING_RATE, "lora_rank": LORA_RANK,
            "max_seq_length": MAX_SEQ_LENGTH, "algo_repeat": ALGO_REPEAT, "data_mode": DATA_MODE,
